@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UMMEHIBA LUXURY WATCHES | Pakistan Official Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #F3E5AB;
+            --dark: #0A0A0C;
+            --card-bg: #141418;
+            --border: rgba(212, 175, 55, 0.25);
+            --text-gray: #A0A0AB;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--dark);
+            color: #FFFFFF;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: linear-gradient(90deg, #1f1a0a, #3d3210, #1f1a0a);
+            color: var(--gold-light);
+            text-align: center;
+            padding: 8px 15px;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(10, 10, 12, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .logo {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 2px;
+        }
+        .trust-badge {
+            font-size: 0.8rem;
+            color: #00FF88;
+            background: rgba(0, 255, 136, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 50px 20px 40px;
+            background: radial-gradient(circle at center, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+        }
+        .hero h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.4rem;
+            color: #FFFFFF;
+            margin-bottom: 12px;
+        }
+        .hero h1 span { color: var(--gold); }
+        .hero p {
+            color: var(--text-gray);
+            max-width: 600px;
+            margin: 0 auto 25px;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Catalog Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 20px 80px;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .watch-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .watch-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+            box-shadow: 0 12px 30px rgba(212, 175, 55, 0.15);
+        }
+        .badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #E74C3C;
+            color: #FFF;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            z-index: 10;
+        }
+        .watch-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: #000;
+        }
+        .card-body {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .card-body h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            color: #FFF;
+            margin-bottom: 8px;
+        }
+        .features {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+        .price-box {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .sale-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .old-price {
+            text-decoration: line-through;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .btn-order {
+            background: linear-gradient(135deg, var(--gold), #997819);
+            color: #000;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+        .btn-order:hover {
+            filter: brightness(1.15);
+        }
+
+        /* Order Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal {
+            background: #18181E;
+            border: 1px solid var(--gold);
+            border-radius: 16px;
+            max-width: 450px;
+            width: 100%;
+            padding: 25px;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px; right: 18px;
+            color: #888;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        .modal p {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #CCC;
+            margin-bottom: 5px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0E0E12;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            color: #FFF;
+            font-size: 0.9rem;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .btn-submit-order {
+            width: 100%;
+            background: #25D366;
+            color: #000;
+            font-weight: 800;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            color: #666;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        🚚 CASH ON DELIVERY ALL OVER PAKISTAN • OPEN & CHECK PARCEL BEFORE PAYMENT!
+    </div>
+
+    <header>
+        <div class="logo">UMMEHIBA WATCHES</div>
+        <div class="trust-badge">✓ 100% Authentic Guaranteed</div>
+    </header>
+
+    <div class="hero">
+        <h1>Pakistan's Most <span>Prestigious</span> Watches</h1>
+        <p>Premium craftsmanship, scratch-proof crystal, luxury packaging & 100% Cash on Delivery across Karachi, Lahore, Islamabad & All Cities.</p>
+    </div>
+
+    <div class="container">
+        <div class="products-grid">
+
+            <!-- Watch 1 -->
+            <div class="watch-card">
+                <div class="badge">BESTSELLER 50% OFF</div>
+                <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80" alt="Skeleton Watch" class="watch-img">
+                <div class="card-body">
+                    <h3>Royal Skeleton Automatic (Gents)</h3>
+                    <p class="features">Transparent internal mechanics, automatic self-winding, heavy stainless steel chain, glowing night dials. Free luxury gift box.</p>
+                    <div class="price-box">
+                        <span class="sale-price">Rs. 3,999</span>
+                        <span class="old-price">Rs. 6,999</span>
+                    </div>
+                    <button class="btn-order" onclick="openOrderModal('Royal Skeleton Automatic (Gents)', 'Rs. 3,999')">Order via Cash on Delivery</button>
+                </div>
+            </div>
+
+            <!-- Watch 2 -->
+            <div class="watch-card">
+                <div class="badge">HOT WOMEN TREND</div>
+                <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80" alt="Ladies Diamond Watch" class="watch-img">
+                <div class="card-body">
+                    <h3>Starry Sky Diamond Mesh (Ladies)</h3>
+                    <p class="features">Crystal cut diamond glass, magnetic auto-fit mesh strap, shimmer dial. Delivered in premium velvet gift box.</p>
+                    <div class="price-box">
+                        <span class="sale-price">Rs. 1,999</span>
+                        <span class="old-price">Rs. 3,800</span>
+                    </div>
+                    <button class="btn-order" onclick="openOrderModal('Starry Sky Diamond Mesh (Ladies)', 'Rs. 1,999')">Order via Cash on Delivery</button>
+                </div>
+            </div>
+
+            <!-- Watch 3 -->
+            <div class="watch-card">
+                <div class="badge">SPORTS CHRONO</div>
+                <img src="https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=800&q=80" alt="Master Chrono" class="watch-img">
+                <div class="card-body">
+                    <h3>Naviforce Dual-Time Sports (Gents)</h3>
+                    <p class="features">Heavy metallic bezel, dual analog & digital time, stopwatch, alarm, luminous markers & shockproof build.</p>
+                    <div class="price-box">
+                        <span class="sale-price">Rs. 2,999</span>
+                        <span class="old-price">Rs. 5,500</span>
+                    </div>
+                    <button class="btn-order" onclick="openOrderModal('Naviforce Dual-Time Sports (Gents)', 'Rs. 2,999')">Order via Cash on Delivery</button>
+                </div>
+            </div>
+
+            <!-- Watch 4 -->
+            <div class="watch-card">
+                <div class="badge">WEDDING COUPLE SET</div>
+                <img src="https://images.unsplash.com/photo-1517463708682-143644f1e3d3?auto=format&fit=crop&w=800&q=80" alt="Couple Set" class="watch-img">
+                <div class="card-body">
+                    <h3>Luxury Royal Couple Set (His & Hers)</h3>
+                    <p class="features">Matching set of 2 premium quartz watches for husband & wife. Two-tone gold/silver finish with double gift box.</p>
+                    <div class="price-box">
+                        <span class="sale-price">Rs. 4,499</span>
+                        <span class="old-price">Rs. 8,500</span>
+                    </div>
+                    <button class="btn-order" onclick="openOrderModal('Luxury Royal Couple Set (His & Hers)', 'Rs. 4,499')">Order via Cash on Delivery</button>
+                </div>
+            </div>
+
+            <!-- Watch 5 -->
+            <div class="watch-card">
+                <div class="badge">EXECUTIVE SLIM</div>
+                <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=800&q=80" alt="Matte Black Watch" class="watch-img">
+                <div class="card-body">
+                    <h3>Matte Jet-Black Minimalist (Gents)</h3>
+                    <p class="features">Ultra-slim 7mm profile, scratch-resistant sapphire-coated glass, breathable black mesh strap.</p>
+                    <div class="price-box">
+                        <span class="sale-price">Rs. 2,499</span>
+                        <span class="old-price">Rs. 4,200</span>
+                    </div>
+                    <button class="btn-order" onclick="openOrderModal('Matte Jet-Black Minimalist (Gents)', 'Rs. 2,499')">Order via Cash on Delivery</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ORDER POPUP MODAL -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal">
+            <span class="modal-close" onclick="closeOrderModal()">&times;</span>
+            <h2 id="modalWatchTitle">Confirm Your Order</h2>
+            <p id="modalWatchPrice">Cash on Delivery • Free Delivery Inside Pakistan</p>
+            
+            <form id="codForm" onsubmit="submitOrder(event)">
+                <div class="form-group">
+                    <label>Aap Ka Naam (Full Name)*</label>
+                    <input type="text" id="custName" required placeholder="e.g. Muhammad Ali">
+                </div>
+                <div class="form-group">
+                    <label>WhatsApp / Mobile Number*</label>
+                    <input type="tel" id="custPhone" required placeholder="e.g. 0300-1234567">
+                </div>
+                <div class="form-group">
+                    <label>City (Shehar)*</label>
+                    <input type="text" id="custCity" required placeholder="Karachi / Lahore / Islamabad etc.">
+                </div>
+                <div class="form-group">
+                    <label>Mukammal Pata (Complete Delivery Address)*</label>
+                    <textarea id="custAddress" rows="2" required placeholder="House #, Street #, Area / Mohallah"></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit-order">CONFIRM ORDER (CASH ON DELIVERY)</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 UMMEHIBA LUXURY WATCHES PAKISTAN • ALL RIGHTS RESERVED • COD NETWORK</p>
+    </footer>
+
+    <script>
+        let currentWatch = '';
+        let currentPrice = '';
+
+        // Aapka WhatsApp Number yahan update hoga
+        const STORE_WHATSAPP = "923000000000"; 
+
+        function openOrderModal(watchName, price) {
+            currentWatch = watchName;
+            currentPrice = price;
+            document.getElementById('modalWatchTitle').innerText = watchName;
+            document.getElementById('modalWatchPrice').innerText = price + " • Cash on Delivery (Poore Pakistan Mein)";
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const city = document.getElementById('custCity').value;
+            const address = document.getElementById('custAddress').value;
+
+            const orderText = `Assalam-o-Alaikum! Mujhe Cash on Delivery par Watch Order karni hai:%0A%0A` +
+                `⌚ *Watch:* ${encodeURIComponent(currentWatch)}%0A` +
+                `💵 *Price:* ${encodeURIComponent(currentPrice)}%0A` +
+                `👤 *Name:* ${encodeURIComponent(name)}%0A` +
+                `📱 *Phone:* ${encodeURIComponent(phone)}%0A` +
+                `📍 *City:* ${encodeURIComponent(city)}%0A` +
+                `🏠 *Address:* ${encodeURIComponent(address)}%0A%0A` +
+                `Barahe meherbani mera parcel dispatch karein!`;
+
+            // Open WhatsApp directly with filled order details
+            window.open(`https://wa.me/${STORE_WHATSAPP}?text=${orderText}`, '_blank');
+            closeOrderModal();
+            alert("Shukriya! Aapka order receive ho chuka hai. Hum jald aapko tracking code send karenge.");
+        }
+    </script>
+</body>
+</html>
