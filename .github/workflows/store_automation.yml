@@ -2,17 +2,17 @@ name: UMMEHIBA LUXURY WATCHES - Store Engine
 
 on:
   schedule:
-    - cron: '0 5,11,17 * * *'  # Runs 3 times daily at Pakistan shopping peaks
+    - cron: '0 6,14 * * *'  # Runs 2 times daily (AI posts new products automatically)
   workflow_dispatch:
     inputs:
       action:
         description: 'Choose Action:'
         required: true
-        default: 'ads'
+        default: 'post_product'
         type: choice
         options:
-          - '🔥 Generate Daily Ads & Listings Pack'
-          - '📦 Test New Order Alert (Discord Alert)'
+          - '🚀 AI Agent: Post New Watch Live to Website'
+          - '📦 Test New Customer Order Alert (Discord Alert)'
 
 jobs:
   run-store:
@@ -29,15 +29,24 @@ jobs:
       - name: Install Dependencies
         run: pip install requests
 
-      - name: Execute Daily Ads Generator
-        if: "${{ github.event.inputs.action == '' || contains(github.event.inputs.action, 'Generate Daily Ads') }}"
+      - name: AI Posts New Watch to Website
+        if: "${{ github.event.inputs.action == '' || contains(github.event.inputs.action, 'Post New Watch') }}"
         env:
           BOSS_DISCORD: ${{ secrets.BOSS_DISCORD }}
-          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER }}
-        run: python watch_engine.py ads
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+        run: python watch_engine.py post
 
       - name: Test Order Notification
-        if: "${{ contains(github.event.inputs.action, 'Test New Order') }}"
+        if: "${{ contains(github.event.inputs.action, 'Test New Customer Order') }}"
         env:
           BOSS_DISCORD: ${{ secrets.BOSS_DISCORD }}
         run: python watch_engine.py order_test
+
+      - name: Auto-Save New Products to Website
+        if: always()
+        run: |
+          git config --global user.name "Ummehiba-Watch-Agent"
+          git config --global user.email "ummehiba290@gmail.com"
+          git add catalog.json || true
+          git commit -m "AI Agent: Auto-posted new watch to live store [skip ci]" || true
+          git push || true
