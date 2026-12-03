@@ -1,0 +1,45 @@
+name: UMMEHIBA LUXURY WATCHES - Pakistan Sales & Marketing
+
+on:
+  schedule:
+    # Runs 4 times daily at prime Pakistan shopping hours (10 AM, 2 PM, 6 PM, 10 PM PKT)
+    - cron: '0 5,9,13,17 * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Action to Run:'
+        required: true
+        default: 'generate_marketing'
+        type: choice
+        options:
+          - '🔥 Generate Daily Ads & FB Marketplace Listings'
+          - '📦 Test Customer New Order Alert (Discord Alert)'
+
+jobs:
+  run-watch-store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Dependencies
+        run: pip install requests
+
+      - name: Execute Daily Marketing Generator
+        if: "${{ github.event.inputs.action == '' || contains(github.event.inputs.action, 'Generate Daily Ads') }}"
+        env:
+          BOSS_DISCORD: ${{ secrets.BOSS_DISCORD }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER }}
+        run: python watch_engine.py marketing
+
+      - name: Test Order Notification
+        if: "${{ contains(github.event.inputs.action, 'Test Customer New Order') }}"
+        env:
+          BOSS_DISCORD: ${{ secrets.BOSS_DISCORD }}
+        run: python watch_engine.py order_test
