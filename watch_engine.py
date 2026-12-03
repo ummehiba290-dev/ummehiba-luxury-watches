@@ -1,7 +1,6 @@
 """
-UMMEHIBA LUXURY WATCHES - Pakistan Fast E-Commerce Engine
-Generates Viral Social Media Ads, Facebook Marketplace Listings,
-1-Tap WhatsApp Direct Ordering Links & Discord COD Order Dispatch Alerts.
+UMMEHIBA LUXURY WATCHES - Pakistan Autonomous Marketing & Order Engine
+Generates Viral Urdu/English Marketing Ads and Sends Discord COD Dispatch Alerts.
 """
 
 import os
@@ -11,110 +10,114 @@ import random
 import requests
 
 BOSS_WEBHOOK = os.getenv("BOSS_DISCORD", "")
-GEMINI_KEY = os.getenv("GEMINI_KEY", "")
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "923000000000").replace("+", "").replace(" ", "").replace("-", "")
 
-CATALOG_FILE = "catalog.json"
-
-def load_catalog():
-    if os.path.exists(CATALOG_FILE):
-        try:
-            with open(CATALOG_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return []
+WATCH_PRODUCTS = [
+    {
+        "name": "👑 Royal Skeleton Automatic (Gents)",
+        "price": "Rs. 3,999",
+        "old_price": "Rs. 6,999",
+        "profit": "Rs. 2,200",
+        "features": "Transparent mechanical body, self-winding, heavy chain",
+        "cities": "Karachi, Lahore, Islamabad, Rawalpindi"
+    },
+    {
+        "name": "💎 Starry Sky Diamond Mesh (Ladies)",
+        "price": "Rs. 1,999",
+        "old_price": "Rs. 3,800",
+        "profit": "Rs. 1,250",
+        "features": "Diamond cut crystal, magnetic strap, shimmer dial",
+        "cities": "Lahore, Faisalabad, Multan, Karachi"
+    },
+    {
+        "name": "🏎️ Naviforce Dual-Time Sports (Gents)",
+        "price": "Rs. 2,999",
+        "old_price": "Rs. 5,500",
+        "profit": "Rs. 1,700",
+        "features": "Heavy metal bezel, digital & analog display, shockproof",
+        "cities": "Peshawar, Rawalpindi, Sialkot, Karachi"
+    },
+    {
+        "name": "💍 Luxury Royal Couple Set (His & Hers)",
+        "price": "Rs. 4,499",
+        "old_price": "Rs. 8,500",
+        "profit": "Rs. 2,400",
+        "features": "2 Matching watches for wedding / anniversary gift",
+        "cities": "Islamabad, Lahore, Karachi, Gujranwala"
+    }
+]
 
 def send_discord(embed):
     if not BOSS_WEBHOOK:
-        print("[!] BOSS_DISCORD webhook not configured.")
         return
     try:
-        requests.post(BOSS_WEBHOOK, json={"embeds": [embed]}, timeout=12)
-        print("[+] Discord notification delivered.")
+        requests.post(BOSS_WEBHOOK, json={"embeds": [embed]}, timeout=10)
     except Exception as e:
         print(f"[!] Discord Error: {e}")
 
-def generate_daily_marketing():
-    catalog = load_catalog()
-    if not catalog:
-        print("[!] No catalog found.")
-        return
+def generate_daily_ads():
+    print("[*] Generating Pakistan Watch Ads & Marketplace Pack...")
+    item = random.choice(WATCH_PRODUCTS)
 
-    # Pick 2 featured watches for the marketing cycle
-    featured = random.sample(catalog, min(2, len(catalog)))
-    
-    for item in featured:
-        order_msg = requests.utils.quote(f"Assalam-o-Alaikum! Mujhay ye {item['title']} (Rs. {item['sale_price']}) Cash on Delivery par order karni hai. Details share karein.")
-        wa_link = f"https://wa.me/{WHATSAPP_NUMBER}?text={order_msg}"
-        
-        # 1. High-Converting FB & Instagram Ad Copy (Urdu + Roman Urdu)
-        fb_ad = f"""🔥 **MEGA SALE: 50% OFF + FREE GIFT BOX!** 🇵🇰
-✨ **{item['title']}**
+    order_link = f"https://wa.me/{WHATSAPP_NUMBER}?text=Assalam-o-Alaikum!_Mujhay_{requests.utils.quote(item['name'])}_Cash_On_Delivery_Chahiye"
 
-💎 Shandar Quality, Royal Look aur Scratch-Proof Glass!
+    fb_ad = f"""🔥 **MEGA SALE: 50% OFF + FREE GIFT BOX!** 🇵🇰
+✨ **{item['name']}**
+
+💎 Shandar Royal Look, Scratch-Proof Hardlex Glass!
 ✅ 100% Water Resistant
-✅ Chain: {item['strap']}
-✅ Movement: {item['movement']}
-🎁 **{item['freebies']} Bilkul FREE!**
+✅ Free Luxury Gift Box Included
+✅ **Pehle Parcel Khol Kar Check Karein, Phir Payment Dein!**
 
-💰 **Discounted Price: Rs. {item['sale_price']}** (COD All Pakistan)
-🚚 **Pehle Parcel Khol Ke Check Karein, Phir Payment Dein!**
+💰 **Discount Price: {item['price']}** (Original: ~~{item['old_price']}~~)
+🚚 Cash on Delivery poore Pakistan mein mojood hai!
 
-👉 **Order Karne Ke Liye Abhi WhatsApp Karein:**
-{wa_link}"""
+👉 **Order Karne Ke Liye WhatsApp Karein:**
+{order_link}"""
 
-        # 2. OLX & Facebook Marketplace Template (Ready to Copy-Paste)
-        marketplace_listing = f"""📌 Title: {item['title']} - Brand New (Cash on Delivery)
-💵 Price: Rs. {item['sale_price']}
-📍 Location: {item['target_cities'].split(',')[0]} (Delivery Available All Over Pakistan)
-📝 Description:
-Brand new sealed pack luxury watch. 
-- Movement: {item['movement']}
-- Condition: 10/10 Box Pack
-- Delivery: 2-3 Days via TCS / Trax (Cash on Delivery)
-- To Order: WhatsApp {WHATSAPP_NUMBER}"""
+    marketplace_template = f"""📌 Title: {item['name']} - Box Pack (Cash on Delivery)
+💵 Price: {item['price']}
+📍 Location: {item['cities'].split(',')[0]} (Delivery Available)
+📝 Details: Brand new luxury watch with free gift box. 2 days delivery all over Pakistan. WhatsApp: {WHATSAPP_NUMBER}"""
 
-        embed = {
-            "title": f"⌚ VIRAL AD & LISTING PACK | {item['title']}",
-            "color": 0xF39C12,
-            "description": f"Target Cities: **{item['target_cities']}**\nNeeche diye gaye ad ko direct Facebook, Instagram, OLX ya WhatsApp Status par copy-paste karein:",
-            "fields": [
-                {"name": "📢 Social Media Post (Facebook / Instagram / TikTok)", "value": f"```{fb_ad}```", "inline": False},
-                {"name": "🏷️ OLX & Facebook Marketplace Ready Template", "value": f"```{marketplace_listing}```", "inline": False},
-                {"name": "📲 1-Tap Customer Order Link", "value": f"[👉 Click Here to Test Customer WhatsApp Chat]({wa_link})", "inline": False},
-                {"name": "💰 Profit Breakdown", "value": f"• Sale Price: **Rs. {item['sale_price']}**\n• Wholesale Cost: **Rs. {item['wholesale_cost']}**\n• **Aapka Net Munafa: Rs. {item['profit']}** per watch!", "inline": False}
-            ],
-            "footer": {"text": "UMMEHIBA LUXURY WATCHES • Pakistan Sales OS"}
-        }
-        send_discord(embed)
-
-def test_order_alert():
-    catalog = load_catalog()
-    item = random.choice(catalog) if catalog else {"title": "Royal Skeleton Watch", "sale_price": 3999}
-    
-    sample_cities = ["Karachi (DHA Phase 6)", "Lahore (Gulberg 3)", "Islamabad (F-10/2)", "Faisalabad (Kohinoor City)"]
-    city = random.choice(sample_cities)
-    
     embed = {
-        "title": "🚨 NAYA WATCH ORDER AAGAYA! (CASH ON DELIVERY) 📦",
-        "color": 0x2ECC71,
-        "description": "Customer ne details bhej di hain. Parcel dispatch karwayein:",
+        "title": f"⌚ DAILY WATCH MARKETING PACK | {item['name']}",
+        "color": 0xD4AF37,
+        "description": f"Target Cities: **{item['cities']}**\nNeeche diye gaye ad aur template ko use karein:",
         "fields": [
-            {"name": "👤 Customer Name", "value": "Bilal Ahmed", "inline": True},
-            {"name": "📱 Customer WhatsApp", "value": "`0302-9876543`", "inline": True},
-            {"name": "⌚ Ordered Watch", "value": f"**{item['title']}**", "inline": False},
-            {"name": "💵 Total Bill (Collect Cash)", "value": f"**Rs. {item['sale_price']} + Rs. 200 Delivery**", "inline": True},
-            {"name": "🏠 Delivery Address", "value": f"House 45-C, Street 8, Near Main Market, {city}, Pakistan", "inline": False},
-            {"name": "🚚 Delivery Action", "value": "Courier (Trax / Leopard / PostEx) par booking dalein ya Markaz / Wholesale supplier se parcel customer ke address par bhijwayein.", "inline": False}
+            {"name": "📢 Ready-To-Post Ad Copy", "value": f"```{fb_ad}```", "inline": False},
+            {"name": "🏷️ Marketplace / OLX Template", "value": f"```{marketplace_template}```", "inline": False},
+            {"name": "💰 Estimated Profit Per Piece", "value": f"**{item['profit']} NET PROFIT**", "inline": True},
+            {"name": "📲 1-Tap Customer Order Link", "value": f"[Click to Test WhatsApp Order]({order_link})", "inline": True}
         ],
-        "footer": {"text": "UMMEHIBA WATCH STORE • Dispatch Desk"}
+        "footer": {"text": "UMMEHIBA LUXURY WATCHES • Marketing OS"}
     }
     send_discord(embed)
 
+def test_order_alert():
+    item = random.choice(WATCH_PRODUCTS)
+    cities = ["Karachi (Gulshan-e-Iqbal)", "Lahore (DHA Phase 5)", "Islamabad (Sector F-8)", "Rawalpindi (Saddar)"]
+    city = random.choice(cities)
+
+    order_alert = {
+        "title": "🚨 NAYA CASH ON DELIVERY ORDER CONFIRM! 📦",
+        "color": 0x00FF88,
+        "description": "**Boss! Customer ne Watch ka order confirm kar diya hai!**\nNeeche diye gaye address par ghari parcel karwayein:",
+        "fields": [
+            {"name": "👤 Customer Name", "value": "Muhammad Usman", "inline": True},
+            {"name": "📱 Customer WhatsApp", "value": "`0301-4455667`", "inline": True},
+            {"name": "⌚ Ordered Watch", "value": f"**{item['name']}**", "inline": False},
+            {"name": "💵 Total Bill to Collect (COD)", "value": f"**{item['price']} + Rs. 200 Delivery**", "inline": True},
+            {"name": "🏠 Delivery Address", "value": f"House 18-A, Street 4, Near Commercial Market, {city}, Pakistan.", "inline": False},
+            {"name": "🚚 Dispatch Action", "value": "Ghari local wholesale shop se pack karein ya Trax/Leopard rider ko parcel hand-over karein. Delivery ke baad cash seedha aapko milega!", "inline": False}
+        ],
+        "footer": {"text": "UMMEHIBA LUXURY WATCHES • COD Dispatch Desk"}
+    }
+    send_discord(order_alert)
+
 if __name__ == "__main__":
-    mode = sys.argv[1] if len(sys.argv) > 1 else "marketing"
-    if mode == "order_test":
+    action = sys.argv[1] if len(sys.argv) > 1 else "ads"
+    if action == "order_test":
         test_order_alert()
     else:
-        generate_daily_marketing()
+        generate_daily_ads()
