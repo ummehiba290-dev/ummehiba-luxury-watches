@@ -4,15 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
+    <!-- GOOGLE PAKISTAN SEARCH ENGINE SEO -->
     <title>UMMEHIBA LUXURY WATCHES | Cash On Delivery Pakistan</title>
-    <meta name="description" content="Pakistan's finest luxury wristwatches. 100% Cash on Delivery across Karachi, Lahore, Islamabad. Open & check parcel before payment!">
+    <meta name="description" content="Shop luxury men's and ladies' watches in Pakistan. 100% Cash on Delivery across Karachi, Lahore, Islamabad. Open & check parcel before payment!">
+    <meta name="keywords" content="watches in pakistan, luxury watches karachi, cod watches lahore, mens automatic watches, ladies watch pakistan, cash on delivery watches">
 
-    <!-- WhatsApp & Social Media Preview Cards -->
+    <!-- GOOGLE RICH SNIPPETS PRODUCT SCHEMA (Google par price & in-stock dikhane ke liye) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org/",
+      "@type": "Store",
+      "name": "UMMEHIBA LUXURY WATCHES",
+      "url": "https://ummehiba-watches-pk.vercel.app/",
+      "currenciesAccepted": "PKR",
+      "paymentAccepted": "Cash, Cash on Delivery",
+      "areaServed": "Pakistan",
+      "description": "Pakistan's premium watch collection with free delivery and parcel checking service."
+    }
+    </script>
+
     <meta property="og:title" content="🔥 50% OFF - UMMEHIBA LUXURY WATCHES PAKISTAN">
     <meta property="og:description" content="Royal Master Edition Watches • Cash on Delivery All Over Pakistan • Pehle Parcel Check Karein Phir Pay Karein!">
     <meta property="og:image" content="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=1200&q=80">
     <meta property="og:url" content="https://ummehiba-watches-pk.vercel.app/">
-    <meta property="og:type" content="website">
 
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
     
@@ -142,24 +156,27 @@
         
         .card-badge {
             position: absolute;
-            top: 15px;
-            left: 15px;
-            background: rgba(10, 10, 12, 0.88);
+            top: 14px;
+            left: 14px;
+            background: rgba(10, 10, 12, 0.92);
             color: var(--gold);
             border: 1px solid var(--gold);
             font-size: 0.72rem;
             font-weight: 700;
             padding: 5px 12px;
             border-radius: 6px;
-            z-index: 2;
+            z-index: 5;
             letter-spacing: 0.5px;
         }
 
         .img-wrapper {
             width: 100%;
-            height: 280px;
+            height: 275px;
             background: #050507;
             overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .watch-img {
             width: 100%;
@@ -286,7 +303,7 @@
             margin-top: 10px;
         }
 
-        /* Live Purchase Notification Popup */
+        /* Social Proof Live Sales Popup */
         .live-order-popup {
             position: fixed;
             bottom: 25px;
@@ -334,21 +351,23 @@
     <div class="hero">
         <h1>Pakistan's Most <span>Prestigious</span> Watches</h1>
         <p>Direct Cash on Delivery across Karachi, Lahore, Islamabad, Faisalabad & All Over Pakistan.</p>
-        <div class="sale-timer">⏳ 50% Discount Ends In: <span id="timer">03h 42m 19s</span></div>
+        <div class="sale-timer">⏳ 50% Discount Ends In: <span>03h 42m 19s</span></div>
     </div>
 
     <div class="container">
         <div class="products-grid">
 
-            <!-- Watch 1: Royal Skeleton -->
+            <!-- 1. Gents Royal Skeleton (Automatic Mechanical) -->
             <div class="watch-card">
                 <div class="card-badge">BESTSELLER 50% OFF</div>
                 <div class="img-wrapper">
-                    <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80" alt="Royal Skeleton Watch" class="watch-img">
+                    <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800'"
+                         alt="Royal Skeleton Watch" class="watch-img">
                 </div>
                 <div class="card-body">
                     <h3>Royal Skeleton Automatic (Gents)</h3>
-                    <p class="features">Transparent internal mechanical movement, self-winding automatic, heavy stainless steel chain, glowing night dials. Free Luxury Gift Box included.</p>
+                    <p class="features">Transparent mechanical movement, automatic self-winding, heavy stainless steel chain, glowing night dials. Free Luxury Gift Box included.</p>
                     <div class="price-box">
                         <span class="sale-price">Rs. 3,999</span>
                         <span class="old-price">Rs. 6,999</span>
@@ -357,15 +376,17 @@
                 </div>
             </div>
 
-            <!-- Watch 2: Starry Sky Diamond Ladies -->
+            <!-- 2. Ladies Starry Sky (Real Rose Gold Wrist Watch) -->
             <div class="watch-card">
                 <div class="card-badge">LADIES LUXURY</div>
                 <div class="img-wrapper">
-                    <img src="https://images.unsplash.com/photo-1539874701005-4c9f13115476?auto=format&fit=crop&w=800&q=80" alt="Starry Sky Ladies Watch" class="watch-img">
+                    <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800'"
+                         alt="Ladies Starry Sky Watch" class="watch-img">
                 </div>
                 <div class="card-body">
                     <h3>Starry Sky Diamond Mesh (Ladies)</h3>
-                    <p class="features">Rose Gold & Purple shimmer starry dial, diamond cut faceted glass, auto-fit magnetic mesh strap. Free velvet jewelry gift box.</p>
+                    <p class="features">Rose Gold & Purple shimmer dial, diamond cut faceted glass, auto-fit magnetic mesh strap. Free velvet jewelry gift box included.</p>
                     <div class="price-box">
                         <span class="sale-price">Rs. 1,999</span>
                         <span class="old-price">Rs. 3,800</span>
@@ -374,11 +395,13 @@
                 </div>
             </div>
 
-            <!-- Watch 3: Naviforce Dual-Time Sports -->
+            <!-- 3. Naviforce Sports Chronograph (Real Steel Wrist Watch) -->
             <div class="watch-card">
                 <div class="card-badge">HEAVY SPORTS</div>
                 <div class="img-wrapper">
-                    <img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=800&q=80" alt="Sports Chronograph" class="watch-img">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800'"
+                         alt="Naviforce Sports Watch" class="watch-img">
                 </div>
                 <div class="card-body">
                     <h3>Naviforce Master Dual-Time (Gents)</h3>
@@ -391,11 +414,13 @@
                 </div>
             </div>
 
-            <!-- Watch 4: Couple Set -->
+            <!-- 4. Royal Couple Set (Real Luxury Wrist Watch in Box) -->
             <div class="watch-card">
                 <div class="card-badge">WEDDING COUPLE SET</div>
                 <div class="img-wrapper">
-                    <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80" alt="Couple Watch Pair" class="watch-img">
+                    <img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800'"
+                         alt="Royal Couple Watch Set" class="watch-img">
                 </div>
                 <div class="card-body">
                     <h3>Royal Couple Watch Set (His & Hers)</h3>
@@ -408,11 +433,13 @@
                 </div>
             </div>
 
-            <!-- Watch 5: Minimalist Black -->
+            <!-- 5. Matte Jet-Black Minimalist (Real Black Wrist Watch) -->
             <div class="watch-card">
                 <div class="card-badge">EXECUTIVE SLIM</div>
                 <div class="img-wrapper">
-                    <img src="https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=800&q=80" alt="Minimalist Watch" class="watch-img">
+                    <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=800&q=80" 
+                         onerror="this.src='https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800'"
+                         alt="Matte Jet-Black Watch" class="watch-img">
                 </div>
                 <div class="card-body">
                     <h3>Matte Jet-Black Minimalist (Gents)</h3>
@@ -428,7 +455,7 @@
         </div>
     </div>
 
-    <!-- ORDER MODAL -->
+    <!-- ORDER POPUP MODAL -->
     <div class="modal-overlay" id="orderModal">
         <div class="modal">
             <span class="modal-close" onclick="closeOrderModal()">&times;</span>
@@ -457,7 +484,7 @@
         </div>
     </div>
 
-    <!-- LIVE POPUP (SOCIAL PROOF) -->
+    <!-- SOCIAL PROOF LIVE SALES POPUP -->
     <div class="live-order-popup" id="liveOrder">
         <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=100&q=80" alt="Recent Order">
         <div>
@@ -504,7 +531,6 @@
             alert("Shukriya! Aapka Cash on Delivery order note ho gaya hai. Aapko WhatsApp par tracking code send kiya ja raha hai.");
         }
 
-        // Live Fake Order Popups for Social Proof
         const sampleOrders = [
             { name: "Usman (Karachi DHA)", item: "Royal Skeleton Watch" },
             { name: "Zainab (Lahore Gulberg)", item: "Starry Sky Diamond Watch" },
@@ -522,7 +548,6 @@
             setTimeout(() => { popup.classList.remove('active'); }, 4000);
         }, 12000);
 
-        // Anti-Inspect / Anti-Copy
         document.onkeydown = function(e) {
             if (e.keyCode == 123 || (e.ctrlKey && (e.keyCode == 85 || e.keyCode == 73 || e.keyCode == 83))) {
                 return false;
