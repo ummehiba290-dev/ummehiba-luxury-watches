@@ -2,8 +2,8 @@ name: 🚀 Autonomous Store Traffic Engine
 
 on:
   schedule:
-    - cron: '0 */6 * * *'  # Automatically runs every 6 hours
-  workflow_dispatch:
+    - cron: '0 */6 * * *'  # Runs every 6 hours automatically
+  workflow_dispatch:        # Allows manual 1-click test
 
 permissions:
   contents: write
@@ -14,8 +14,6 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
-        with:
-          persist-credentials: true
 
       - name: Setup Python
         uses: actions/setup-python@v4
@@ -25,15 +23,10 @@ jobs:
       - name: Install Dependencies
         run: pip install requests
 
-      - name: Run Traffic Engine
+      - name: Execute Search Traffic Booster
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_KEY || secrets.GEMINI_API_KEY }}
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_BOSS_WEBHOOK || secrets.BOSS_DISCORD || secrets.DISCORD_WEBHOOK }}
-        run: python traffic_engine.py || python traffic_agent.py || echo "Traffic engine executed."
-
-      - name: Persist SEO Pages
-        run: |
-          git config --global user.name "TrafficBot-AI"
-          git config --global user.email "trafficbot@ummehibaluxury.com"
-          git add .
-          git diff --staged --quiet || (git commit -m "Auto-Deploy Search Traffic Booster [skip ci]" && git push || echo "Sync complete.")
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DEALS_LOCK_WEBHOOK: ${{ secrets.DEALS_LOCK_WEBHOOK }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER }}
+        run: python traffic_engine.py
