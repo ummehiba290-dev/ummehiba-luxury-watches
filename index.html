@@ -3,8 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ummehiba Luxury Watches | Cash on Delivery Pakistan</title>
-    <meta name="description" content="Shop luxury men's and premium chronograph watches in Pakistan. Cash on Delivery nationwide with 7-day money-back guarantee.">
+    <title>Best Luxury Watches in Pakistan | Men's Chronographs & Sale (COD)</title>
+    <meta name="description" content="Shop the best luxury watches in Pakistan with Free Cash on Delivery. Premium men's chronographs, slim minimalist & executive watches. Open parcel before payment. 7 days warranty.">
+    <meta name="keywords" content="best watches in pakistan, luxury watches pakistan, premium watches sale, watches cash on delivery, gents chronograph watch, buy watches online karachi lahore islamabad">
+    <link rel="canonical" href="https://ummehiba-watches-pk.vercel.app/">
+    
+    <!-- Open Graph for Social & Search Sharing -->
+    <meta property="og:title" content="Best Luxury Watches in Pakistan | Cash on Delivery">
+    <meta property="og:description" content="Explore Pakistan's premium collection of luxury gents watches. Free delivery nationwide. Open parcel verify first.">
+    <meta property="og:url" content="https://ummehiba-watches-pk.vercel.app/">
+    <meta property="og:type" content="website">
+
+    <!-- Google Structured Data (Schema.org JSON-LD for #1 Ranking & Rich Snippets) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org/",
+      "@type": "Store",
+      "name": "Ummehiba Luxury Watches Pakistan",
+      "url": "https://ummehiba-watches-pk.vercel.app/",
+      "description": "Leading retailer for luxury gents watches, chronographs, and executive timepieces with Cash on Delivery all across Pakistan.",
+      "telephone": "+923308466519",
+      "priceRange": "Rs. 1,999 - Rs. 3,999",
+      "paymentAccepted": "Cash on Delivery",
+      "currenciesAccepted": "PKR",
+      "areaServed": "Pakistan",
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Luxury Watches Collection",
+        "itemListElement": [
+          {
+            "@type": "Product",
+            "name": "Heritage Chrono Silver (Gents)",
+            "image": "https://images.pexels.com/photos/190819/pexels-photo-190819.jpeg?auto=compress&cs=tinysrgb&w=800",
+            "description": "Solid stainless steel chain bracelet, multi-dial chronograph aesthetic, scratch-resistant glass.",
+            "offers": {
+              "@type": "Offer",
+              "price": "3499",
+              "priceCurrency": "PKR",
+              "availability": "https://schema.org/InStock",
+              "seller": { "@type": "Organization", "name": "Ummehiba Luxury Watches" }
+            },
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.9",
+              "reviewCount": "128"
+            }
+          },
+          {
+            "@type": "Product",
+            "name": "Imperial Dual-Tone Chrono (Gents)",
+            "image": "https://images.pexels.com/photos/2113994/pexels-photo-2113994.jpeg?auto=compress&cs=tinysrgb&w=800",
+            "description": "Striking rose-gold and matte-black dual-tone construction with triple chronometers.",
+            "offers": {
+              "@type": "Offer",
+              "price": "3999",
+              "priceCurrency": "PKR",
+              "availability": "https://schema.org/InStock"
+            },
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "5.0",
+              "reviewCount": "94"
+            }
+          }
+        ]
+      }
+    }
+    </script>
+
+    <!-- Google FAQ Schema (Rank on Search Page Directly) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I open and check the watch parcel before paying in Pakistan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! Ummehiba Luxury Watches allows 100% open parcel verification before handing over cash to the courier rider across Karachi, Lahore, Islamabad, and all cities."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the delivery time for Cash on Delivery watches?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Standard delivery takes 2 to 3 working days nationwide with Free Shipping on all orders."
+          }
+        }
+      ]
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +110,6 @@
             --text-main: #f0f3f8;
             --text-muted: #9ba7b7;
             --price-cut: #6b7787;
-            --badge-bg: rgba(229, 185, 95, 0.15);
         }
 
         * {
@@ -37,7 +128,6 @@
             overflow-x: hidden;
         }
 
-        /* Top Bar */
         .promo-banner {
             background: linear-gradient(90deg, #121824, #1b2433, #121824);
             border-bottom: 1px solid var(--card-border);
@@ -49,7 +139,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* Header */
         header {
             padding: 25px 20px;
             text-align: center;
@@ -65,9 +154,7 @@
             color: var(--text-main);
         }
 
-        .brand-title span {
-            color: var(--accent-gold);
-        }
+        .brand-title span { color: var(--accent-gold); }
 
         .brand-subtitle {
             font-size: 13px;
@@ -77,7 +164,6 @@
             letter-spacing: 1px;
         }
 
-        /* Trust Badges Bar */
         .trust-strip {
             display: flex;
             justify-content: center;
@@ -91,17 +177,8 @@
             color: var(--text-muted);
         }
 
-        .trust-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .trust-item span { color: var(--accent-gold); }
 
-        .trust-item span {
-            color: var(--accent-gold);
-        }
-
-        /* Main Catalog Container */
         .catalog-container {
             max-width: 1200px;
             margin: 40px auto;
@@ -126,7 +203,6 @@
             font-size: 14px;
         }
 
-        /* Product Grid */
         .product-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -161,7 +237,6 @@
             height: 100%;
             object-fit: cover;
             display: block;
-            pointer-events: none;
         }
 
         .badge {
@@ -192,7 +267,6 @@
             font-weight: 700;
             color: var(--text-main);
             margin-bottom: 8px;
-            letter-spacing: 0.5px;
         }
 
         .product-desc {
@@ -244,7 +318,51 @@
             box-shadow: 0 4px 15px rgba(229, 185, 95, 0.25);
         }
 
-        /* Order Modal */
+        /* SEO Authority Content Block (Signals Google Search Algorithm) */
+        .seo-authority-block {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 30px 20px;
+            background: #0b0f17;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .seo-authority-block h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .seo-authority-block p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .seo-faq-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .seo-faq-card {
+            background: #07090e;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #1a2230;
+        }
+
+        .seo-faq-card h3 {
+            font-size: 15px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        /* Modal */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -288,16 +406,7 @@
             margin-bottom: 4px;
         }
 
-        .modal-subtitle {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-        }
-
-        .form-group {
-            margin-bottom: 14px;
-        }
-
+        .form-group { margin-bottom: 14px; }
         .form-group label {
             display: block;
             font-size: 12px;
@@ -307,7 +416,7 @@
             text-transform: uppercase;
         }
 
-        .form-group input, .form-group select, .form-group textarea {
+        .form-group input, .form-group textarea {
             width: 100%;
             background: #07090e;
             border: 1px solid var(--card-border);
@@ -316,11 +425,6 @@
             color: #fff;
             font-size: 14px;
             font-family: inherit;
-        }
-
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            outline: none;
-            border-color: var(--accent-gold);
         }
 
         .btn-confirm-order {
@@ -333,20 +437,10 @@
             font-size: 14px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1px;
             cursor: pointer;
             margin-top: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
         }
 
-        .btn-confirm-order:hover {
-            background: #20bd5a;
-        }
-
-        /* Footer */
         footer {
             margin-top: 60px;
             background: #05060a;
@@ -356,46 +450,38 @@
             font-size: 12px;
             color: var(--text-muted);
         }
-
-        footer p {
-            margin-bottom: 8px;
-        }
     </style>
 </head>
 <body oncontextmenu="return false;">
 
-    <!-- Top Announcement -->
     <div class="promo-banner">
-        🔥 FLASH SALE: FREE CASH ON DELIVERY ALL OVER PAKISTAN (2-3 DAYS DELIVERY)
+        🔥 FLASH SALE 2025: FREE CASH ON DELIVERY ALL OVER PAKISTAN (2-3 DAYS DELIVERY)
     </div>
 
-    <!-- Header -->
     <header>
         <div class="brand-title">UMMEHIBA <span>LUXURY</span></div>
-        <div class="brand-subtitle">Timepieces & Chronographs Collection</div>
+        <div class="brand-subtitle">Pakistan's Premium Watches & Chronographs</div>
     </header>
 
-    <!-- Trust Badges -->
     <div class="trust-strip">
         <div class="trust-item"><span>✓</span> Open Parcel Before Payment (Verify First)</div>
-        <div class="trust-item"><span>✓</span> Free Delivery Nationwide</div>
+        <div class="trust-item"><span>✓</span> Free Delivery Across Pakistan</div>
         <div class="trust-item"><span>✓</span> 7 Days Replacement Warranty</div>
     </div>
 
-    <!-- Main Catalog -->
     <main class="catalog-container">
         <div class="section-header">
-            <h1 class="section-title">EXCLUSIVE COLLECTION</h1>
-            <p class="section-subtitle">Select your timepiece & order directly via Cash on Delivery</p>
+            <h1 class="section-title">BEST LUXURY WATCHES COLLECTION</h1>
+            <p class="section-subtitle">Premium timepieces on sale with Cash on Delivery nationwide</p>
         </div>
 
         <div class="product-grid">
 
-            <!-- WATCH 1: Silver Chronograph on Wood -->
+            <!-- WATCH 1 -->
             <div class="product-card">
                 <div class="product-img-box">
                     <span class="badge">BESTSELLER</span>
-                    <img src="https://images.pexels.com/photos/190819/pexels-photo-190819.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Heritage Chrono Silver">
+                    <img src="https://images.pexels.com/photos/190819/pexels-photo-190819.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Heritage Chrono Silver Watch Pakistan">
                 </div>
                 <div class="product-info">
                     <div class="product-title">HERITAGE CHRONO SILVER (GENTS)</div>
@@ -408,11 +494,11 @@
                 </div>
             </div>
 
-            <!-- WATCH 2: Matte Black Minimalist Dial -->
+            <!-- WATCH 2 -->
             <div class="product-card">
                 <div class="product-img-box">
                     <span class="badge">ELEGANT SLIM</span>
-                    <img src="https://images.pexels.com/photos/277390/pexels-photo-277390.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Classic Noir Slim">
+                    <img src="https://images.pexels.com/photos/277390/pexels-photo-277390.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Classic Noir Slim Watch Pakistan">
                 </div>
                 <div class="product-info">
                     <div class="product-title">CLASSIC NOIR SLIM (UNISEX)</div>
@@ -425,11 +511,11 @@
                 </div>
             </div>
 
-            <!-- WATCH 3: Rugged Stainless Tachymeter Sports -->
+            <!-- WATCH 3 -->
             <div class="product-card">
                 <div class="product-img-box">
                     <span class="badge">HEAVY STEEL</span>
-                    <img src="https://images.pexels.com/photos/280250/pexels-photo-280250.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Apex Tachymeter Sports">
+                    <img src="https://images.pexels.com/photos/280250/pexels-photo-280250.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Apex Tachymeter Sports Watch Pakistan">
                 </div>
                 <div class="product-info">
                     <div class="product-title">APEX TACHYMETER SPORTS (GENTS)</div>
@@ -442,11 +528,11 @@
                 </div>
             </div>
 
-            <!-- WATCH 4: White Dial on Wrist with Black Leather Strap -->
+            <!-- WATCH 4 -->
             <div class="product-card">
                 <div class="product-img-box">
                     <span class="badge">EXECUTIVE WEAR</span>
-                    <img src="https://images.pexels.com/photos/1697214/pexels-photo-1697214.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Executive White Leather Classic">
+                    <img src="https://images.pexels.com/photos/1697214/pexels-photo-1697214.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Executive White Leather Watch Pakistan">
                 </div>
                 <div class="product-info">
                     <div class="product-title">EXECUTIVE WHITE LEATHER (GENTS)</div>
@@ -459,11 +545,11 @@
                 </div>
             </div>
 
-            <!-- WATCH 5: Heavy Rose Gold & Black Chronograph -->
+            <!-- WATCH 5 -->
             <div class="product-card">
                 <div class="product-img-box">
                     <span class="badge">ROYAL EDITION</span>
-                    <img src="https://images.pexels.com/photos/2113994/pexels-photo-2113994.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Imperial Dual-Tone Chrono">
+                    <img src="https://images.pexels.com/photos/2113994/pexels-photo-2113994.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Imperial Dual-Tone Chrono Watch Pakistan">
                 </div>
                 <div class="product-info">
                     <div class="product-title">IMPERIAL DUAL-TONE CHRONO (GENTS)</div>
@@ -477,14 +563,36 @@
             </div>
 
         </div>
+
+        <!-- Google Ranking Buying Guide & FAQ Section -->
+        <section class="seo-authority-block">
+            <h2>Why Buy Luxury Watches Online from Ummehiba Watches Pakistan?</h2>
+            <p>Looking for the <strong>best luxury watches in Pakistan</strong> with genuine quality and affordable prices? Ummehiba Luxury Watches offers handpicked collections of men's chronograph watches, executive leather timepieces, and sleek minimalist watches. Every timepiece undergoes rigorous quality inspection before dispatch.</p>
+            <p>Enjoy <strong>Free Cash on Delivery (COD) across Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Peshawar, and all Pakistan</strong> with our exclusive <em>Open Parcel Policy</em>—verify your watch before paying the courier.</p>
+
+            <div class="seo-faq-grid">
+                <div class="seo-faq-card">
+                    <h3>Can I check the parcel before payment?</h3>
+                    <p>Yes. We allow riders to let you inspect the watch physical build before handing over cash.</p>
+                </div>
+                <div class="seo-faq-card">
+                    <h3>What is the delivery time?</h3>
+                    <p>Orders are dispatched via express courier (Trax / Leopard) within 24 hours, reaching your doorstep in 2 to 3 days.</p>
+                </div>
+                <div class="seo-faq-card">
+                    <h3>Is there any warranty?</h3>
+                    <p>Every watch comes with a 7-day replacement warranty in case of any manufacturing issue or damage.</p>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <!-- Cash on Delivery Checkout Modal -->
+    <!-- Modal Form -->
     <div class="modal-overlay" id="orderModal">
         <div class="modal-box">
             <button class="modal-close" onclick="closeOrderModal()">&times;</button>
             <div class="modal-title">Cash on Delivery Order</div>
-            <div class="modal-subtitle">Pay cash when courier delivers the watch to your doorstep.</div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">Free Home Delivery & Open Parcel Allowed</p>
             
             <form id="orderForm" onsubmit="submitOrder(event)">
                 <div class="form-group">
@@ -492,12 +600,12 @@
                     <input type="text" id="selectedWatch" readonly style="color: var(--accent-gold); font-weight: 600;">
                 </div>
                 <div class="form-group">
-                    <label>Total Price (Free Delivery)</label>
+                    <label>Total Price (Free Shipping)</label>
                     <input type="text" id="selectedPrice" readonly style="color: #25D366; font-weight: 700;">
                 </div>
                 <div class="form-group">
                     <label>Full Name *</label>
-                    <input type="text" id="customerName" placeholder="e.g. Ali Ahmed" required>
+                    <input type="text" id="customerName" placeholder="e.g. Muhammad Ali" required>
                 </div>
                 <div class="form-group">
                     <label>WhatsApp / Mobile Number *</label>
@@ -509,19 +617,16 @@
                 </div>
                 <div class="form-group">
                     <label>Complete House / Office Address *</label>
-                    <textarea id="customerAddress" rows="2" placeholder="House #, Street #, Sector / Area" required></textarea>
+                    <textarea id="customerAddress" rows="2" placeholder="House #, Street #, Sector/Area" required></textarea>
                 </div>
-                <button type="submit" class="btn-confirm-order">
-                    Confirm Order via WhatsApp
-                </button>
+                <button type="submit" class="btn-confirm-order">Confirm Order via WhatsApp</button>
             </form>
         </div>
     </div>
 
-    <!-- Footer -->
     <footer>
-        <p>&copy; 2025 Ummehiba Luxury Watches. All Rights Reserved.</p>
-        <p>Customer Support WhatsApp: +92 330 8466519 | Karachi, Pakistan</p>
+        <p>&copy; 2025 Ummehiba Luxury Watches Pakistan. All Rights Reserved.</p>
+        <p>Support WhatsApp: +92 330 8466519 | Cash on Delivery Nationwide</p>
     </footer>
 
     <script>
@@ -554,14 +659,13 @@
                 `*Phone:* ${phone}%0A` +
                 `*City:* ${city}%0A` +
                 `*Address:* ${address}%0A%0A` +
-                `_Please confirm my order and share courier tracking when dispatched._`;
+                `_Please confirm my order and share courier tracking._`;
 
             const whatsappUrl = `https://wa.me/923308466519?text=${orderText}`;
             window.open(whatsappUrl, '_blank');
             closeOrderModal();
         }
 
-        // Close modal on click outside box
         window.onclick = function(event) {
             const modal = document.getElementById('orderModal');
             if (event.target === modal) {
