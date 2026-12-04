@@ -1,307 +1,405 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>UMMEHIBA LUXURY WATCHES | Cash On Delivery Pakistan</title>
-    <meta name="description" content="Pakistan's finest luxury wristwatches. 100% Cash on Delivery across Karachi, Lahore, Islamabad. Open & check parcel before payment!">
-
-    <!-- WhatsApp & Social Media Preview Cards -->
-    <meta property="og:title" content="🔥 50% OFF - UMMEHIBA LUXURY WATCHES PAKISTAN">
-    <meta property="og:description" content="Royal Master Edition Watches • Cash on Delivery All Over Pakistan • Pehle Parcel Check Karein Phir Pay Karein!">
-    <meta property="og:image" content="https://images.pexels.com/photos/190819/pexels-photo-190819.jpeg?auto=compress&cs=tinysrgb&w=800">
-    <meta property="og:url" content="https://ummehiba-watches-pk.vercel.app/">
-
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
+    <title>Ummehiba Luxury Watches | Cash on Delivery Pakistan</title>
+    <meta name="description" content="Shop luxury men's and premium chronograph watches in Pakistan. Cash on Delivery nationwide with 7-day money-back guarantee.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --gold: #D4AF37;
-            --gold-light: #F7E7CE;
-            --dark: #0A0A0C;
-            --card-bg: #131318;
-            --border: rgba(212, 175, 55, 0.25);
-            --text-gray: #A0A0AB;
+            --bg-color: #07090e;
+            --card-bg: #0f141c;
+            --card-border: #1f2735;
+            --accent-gold: #e5b95f;
+            --accent-gold-hover: #f3cc7a;
+            --text-main: #f0f3f8;
+            --text-muted: #9ba7b7;
+            --price-cut: #6b7787;
+            --badge-bg: rgba(229, 185, 95, 0.15);
         }
 
         * {
-            margin: 0; padding: 0; box-sizing: border-box;
-            user-select: none;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             -webkit-user-select: none;
+            user-select: none;
         }
 
         body {
-            background-color: var(--dark);
-            color: #FFFFFF;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
             overflow-x: hidden;
         }
 
-        .top-bar {
-            background: linear-gradient(90deg, #241c04, #4a3a08, #241c04);
-            color: var(--gold-light);
+        /* Top Bar */
+        .promo-banner {
+            background: linear-gradient(90deg, #121824, #1b2433, #121824);
+            border-bottom: 1px solid var(--card-border);
             text-align: center;
             padding: 10px 15px;
-            font-size: 0.85rem;
-            letter-spacing: 1px;
+            font-size: 13px;
             font-weight: 600;
-            border-bottom: 1px solid var(--border);
+            color: var(--accent-gold);
+            letter-spacing: 0.5px;
         }
 
+        /* Header */
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 18px 8%;
-            background: rgba(10, 10, 12, 0.95);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            backdrop-filter: blur(12px);
-        }
-        .logo {
-            font-family: 'Cinzel', serif;
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: var(--gold);
-            letter-spacing: 1.5px;
-        }
-        .trust-badge {
-            font-size: 0.8rem;
-            color: #00FF88;
-            background: rgba(0, 255, 136, 0.1);
-            padding: 6px 14px;
-            border-radius: 20px;
-            border: 1px solid rgba(0, 255, 136, 0.3);
-            font-weight: 600;
-        }
-
-        .hero {
+            padding: 25px 20px;
             text-align: center;
-            padding: 45px 20px 30px;
-            background: radial-gradient(circle at center, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
-        }
-        .hero h1 {
-            font-family: 'Cinzel', serif;
-            font-size: 2.2rem;
-            margin-bottom: 12px;
-            color: #FFF;
-        }
-        .hero h1 span { color: var(--gold); }
-        .hero p {
-            color: var(--text-gray);
-            max-width: 650px;
-            margin: 0 auto;
-            font-size: 0.95rem;
-            line-height: 1.6;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            background: rgba(7, 9, 14, 0.95);
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px 20px 80px;
+        .brand-title {
+            font-family: 'Cinzel', serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--text-main);
         }
-        .products-grid {
+
+        .brand-title span {
+            color: var(--accent-gold);
+        }
+
+        .brand-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Trust Badges Bar */
+        .trust-strip {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            padding: 16px 20px;
+            background: #0b0f17;
+            border-bottom: 1px solid var(--card-border);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .trust-item span {
+            color: var(--accent-gold);
+        }
+
+        /* Main Catalog Container */
+        .catalog-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 26px;
+            color: var(--text-main);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Product Grid */
+        .product-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
             gap: 30px;
         }
 
-        .watch-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 16px;
+        .product-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-        .watch-card:hover {
-            transform: translateY(-6px);
-            border-color: var(--gold);
-            box-shadow: 0 12px 30px rgba(212, 175, 55, 0.18);
-        }
-        
-        .card-badge {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            background: rgba(10, 10, 12, 0.92);
-            color: var(--gold);
-            border: 1px solid var(--gold);
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 5px 12px;
-            border-radius: 6px;
-            z-index: 5;
-            letter-spacing: 0.5px;
+            transition: transform 0.25s ease, border-color 0.25s ease;
         }
 
-        .img-wrapper {
-            width: 100%;
-            height: 280px;
-            background: #000;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(229, 185, 95, 0.4);
         }
-        .watch-img {
+
+        .product-img-box {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background-color: #0b0e14;
+            overflow: hidden;
+        }
+
+        .product-img-box img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.5s ease;
-        }
-        .watch-card:hover .watch-img {
-            transform: scale(1.05);
+            display: block;
+            pointer-events: none;
         }
 
-        .card-body {
+        .badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(7, 9, 14, 0.85);
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+
+        .product-info {
             padding: 22px;
             display: flex;
             flex-direction: column;
             flex-grow: 1;
         }
-        .card-body h3 {
+
+        .product-title {
             font-family: 'Cinzel', serif;
-            font-size: 1.15rem;
-            color: #FFF;
-            margin-bottom: 10px;
-            line-height: 1.4;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
         }
-        .features {
-            color: var(--text-gray);
-            font-size: 0.84rem;
+
+        .product-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
             margin-bottom: 18px;
             flex-grow: 1;
-            line-height: 1.55;
         }
+
         .price-box {
             display: flex;
             align-items: baseline;
             gap: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
         }
-        .sale-price {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--gold);
+
+        .price-current {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent-gold);
         }
-        .old-price {
+
+        .price-cut {
+            font-size: 14px;
             text-decoration: line-through;
-            color: #666;
-            font-size: 0.95rem;
+            color: var(--price-cut);
         }
 
         .btn-order {
-            background: linear-gradient(135deg, var(--gold), #9e7d1e);
-            color: #000;
-            font-weight: 800;
-            padding: 13px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
             width: 100%;
-            font-size: 0.95rem;
-            letter-spacing: 0.5px;
-            transition: all 0.2s;
+            background: linear-gradient(135deg, var(--accent-gold), #c99b45);
+            color: #07090e;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
+
         .btn-order:hover {
-            filter: brightness(1.15);
+            background: linear-gradient(135deg, var(--accent-gold-hover), #d6a750);
+            box-shadow: 0 4px 15px rgba(229, 185, 95, 0.25);
         }
 
         /* Order Modal */
         .modal-overlay {
             display: none;
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.88);
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
             z-index: 999;
             align-items: center;
             justify-content: center;
-            padding: 15px;
+            padding: 20px;
         }
-        .modal {
-            background: #18181E;
-            border: 1px solid var(--gold);
-            border-radius: 16px;
-            max-width: 450px;
+
+        .modal-box {
+            background: #0f141c;
+            border: 1px solid var(--accent-gold);
+            border-radius: 12px;
+            max-width: 480px;
             width: 100%;
             padding: 25px;
             position: relative;
         }
+
         .modal-close {
             position: absolute;
-            top: 14px; right: 18px;
-            color: #888;
-            font-size: 1.6rem;
+            top: 16px;
+            right: 18px;
+            font-size: 22px;
+            color: var(--text-muted);
             cursor: pointer;
+            background: none;
+            border: none;
         }
-        .modal h2 {
+
+        .modal-title {
             font-family: 'Cinzel', serif;
-            color: var(--gold);
-            font-size: 1.3rem;
-            margin-bottom: 8px;
+            font-size: 20px;
+            color: var(--accent-gold);
+            margin-bottom: 4px;
         }
-        .form-group { margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 0.8rem; color: #CCC; margin-bottom: 5px; }
-        .form-group input, .form-group textarea {
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
             width: 100%;
-            padding: 11px;
-            background: #0E0E12;
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: #07090e;
+            border: 1px solid var(--card-border);
+            padding: 12px;
             border-radius: 6px;
-            color: #FFF;
-            font-size: 0.9rem;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
         }
-        .form-group input:focus, .form-group textarea:focus {
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
             outline: none;
-            border-color: var(--gold);
+            border-color: var(--accent-gold);
         }
+
         .btn-confirm-order {
             width: 100%;
             background: #25D366;
-            color: #000;
-            font-weight: 800;
-            padding: 14px;
+            color: #ffffff;
             border: none;
-            border-radius: 8px;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             cursor: pointer;
-            font-size: 1rem;
             margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-confirm-order:hover {
+            background: #20bd5a;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 60px;
+            background: #05060a;
+            border-top: 1px solid var(--card-border);
+            padding: 30px 20px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        footer p {
+            margin-bottom: 8px;
         }
     </style>
 </head>
 <body oncontextmenu="return false;">
 
-    <div class="top-bar">
-        🚚 CASH ON DELIVERY ALL OVER PAKISTAN • PARCEL CHECK KAR KE PAYMENT DEIN!
+    <!-- Top Announcement -->
+    <div class="promo-banner">
+        🔥 FLASH SALE: FREE CASH ON DELIVERY ALL OVER PAKISTAN (2-3 DAYS DELIVERY)
     </div>
 
+    <!-- Header -->
     <header>
-        <div class="logo">UMMEHIBA LUXURY</div>
-        <div class="trust-badge">✓ 100% Box Pack Guarantee</div>
+        <div class="brand-title">UMMEHIBA <span>LUXURY</span></div>
+        <div class="brand-subtitle">Timepieces & Chronographs Collection</div>
     </header>
 
-    <div class="hero">
-        <h1>Pakistan's Most <span>Prestigious</span> Watches</h1>
-        <p>Direct Cash on Delivery across Karachi, Lahore, Islamabad, Faisalabad & All Over Pakistan.</p>
+    <!-- Trust Badges -->
+    <div class="trust-strip">
+        <div class="trust-item"><span>✓</span> Open Parcel Before Payment (Verify First)</div>
+        <div class="trust-item"><span>✓</span> Free Delivery Nationwide</div>
+        <div class="trust-item"><span>✓</span> 7 Days Replacement Warranty</div>
     </div>
 
-    <div class="container">
-              <div class="product-grid">
-            <!-- PRODUCT 1: Silver Chrono on Wood -->
+    <!-- Main Catalog -->
+    <main class="catalog-container">
+        <div class="section-header">
+            <h1 class="section-title">EXCLUSIVE COLLECTION</h1>
+            <p class="section-subtitle">Select your timepiece & order directly via Cash on Delivery</p>
+        </div>
+
+        <div class="product-grid">
+
+            <!-- WATCH 1: Silver Chronograph on Wood -->
             <div class="product-card">
                 <div class="product-img-box">
-                    <span class="badge">BESTSELLER 2025</span>
+                    <span class="badge">BESTSELLER</span>
                     <img src="https://images.pexels.com/photos/190819/pexels-photo-190819.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Heritage Chrono Silver">
                 </div>
                 <div class="product-info">
                     <div class="product-title">HERITAGE CHRONO SILVER (GENTS)</div>
-                    <div class="product-desc">Surgical-grade stainless steel bracelet, multi-dial chronograph design, scratch-resistant sapphire crystal glass.</div>
+                    <div class="product-desc">Solid stainless steel chain bracelet, multi-dial chronograph aesthetic, and scratch-resistant mineral crystal glass.</div>
                     <div class="price-box">
                         <span class="price-current">Rs. 3,499</span>
                         <span class="price-cut">Rs. 6,500</span>
@@ -310,24 +408,24 @@
                 </div>
             </div>
 
-            <!-- PRODUCT 2: Black Dial Minimalist -->
+            <!-- WATCH 2: Matte Black Minimalist Dial -->
             <div class="product-card">
                 <div class="product-img-box">
                     <span class="badge">ELEGANT SLIM</span>
-                    <img src="https://images.pexels.com/photos/277390/pexels-photo-277390.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Classic Noir Minimalist">
+                    <img src="https://images.pexels.com/photos/277390/pexels-photo-277390.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Classic Noir Slim">
                 </div>
                 <div class="product-info">
-                    <div class="product-title">CLASSIC NOIR MINIMALIST (UNISEX)</div>
-                    <div class="product-desc">Ultra-slim profile with matte-black dial, Japanese quartz movement, and breathable black stainless mesh strap.</div>
+                    <div class="product-title">CLASSIC NOIR SLIM (UNISEX)</div>
+                    <div class="product-desc">Ultra-thin profile with minimalist black dial, Roman numeral accents, and breathable woven black strap.</div>
                     <div class="price-box">
                         <span class="price-current">Rs. 1,999</span>
                         <span class="price-cut">Rs. 3,800</span>
                     </div>
-                    <button class="btn-order" onclick="openOrderModal('Classic Noir Minimalist (Unisex)', '1,999')">Order via Cash on Delivery</button>
+                    <button class="btn-order" onclick="openOrderModal('Classic Noir Slim (Unisex)', '1,999')">Order via Cash on Delivery</button>
                 </div>
             </div>
 
-            <!-- PRODUCT 3: Silver Sports Tachymeter -->
+            <!-- WATCH 3: Rugged Stainless Tachymeter Sports -->
             <div class="product-card">
                 <div class="product-img-box">
                     <span class="badge">HEAVY STEEL</span>
@@ -335,7 +433,7 @@
                 </div>
                 <div class="product-info">
                     <div class="product-title">APEX TACHYMETER SPORTS (GENTS)</div>
-                    <div class="product-desc">Heavy metallic tachymeter bezel, multi-function sub-dials, shockproof rugged steel casing with night glow hands.</div>
+                    <div class="product-desc">Heavy duty metallic tachymeter bezel, shockproof steel casing, multi-function dial with luminescent glowing hands.</div>
                     <div class="price-box">
                         <span class="price-current">Rs. 2,999</span>
                         <span class="price-cut">Rs. 5,500</span>
@@ -344,24 +442,24 @@
                 </div>
             </div>
 
-            <!-- PRODUCT 4: White Dial Leather on Wrist -->
+            <!-- WATCH 4: White Dial on Wrist with Black Leather Strap -->
             <div class="product-card">
                 <div class="product-img-box">
-                    <span class="badge">BUSINESS CLASS</span>
-                    <img src="https://images.pexels.com/photos/1697214/pexels-photo-1697214.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Executive Leather Classic">
+                    <span class="badge">EXECUTIVE WEAR</span>
+                    <img src="https://images.pexels.com/photos/1697214/pexels-photo-1697214.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Executive White Leather Classic">
                 </div>
                 <div class="product-info">
-                    <div class="product-title">EXECUTIVE LEATHER CLASSIC (GENTS)</div>
-                    <div class="product-desc">Crisp white minimalist dial, genuine stitched black leather strap, ultra-lightweight comfortable fit for daily formal wear.</div>
+                    <div class="product-title">EXECUTIVE WHITE LEATHER (GENTS)</div>
+                    <div class="product-desc">Clean white minimalist dress dial paired with textured black genuine leather strap. Ultra-comfortable for business meetings.</div>
                     <div class="price-box">
                         <span class="price-current">Rs. 2,499</span>
                         <span class="price-cut">Rs. 4,500</span>
                     </div>
-                    <button class="btn-order" onclick="openOrderModal('Executive Leather Classic (Gents)', '2,499')">Order via Cash on Delivery</button>
+                    <button class="btn-order" onclick="openOrderModal('Executive White Leather (Gents)', '2,499')">Order via Cash on Delivery</button>
                 </div>
             </div>
 
-            <!-- PRODUCT 5: Dual-Tone Rose Gold & Black Heavy Chrono -->
+            <!-- WATCH 5: Heavy Rose Gold & Black Chronograph -->
             <div class="product-card">
                 <div class="product-img-box">
                     <span class="badge">ROYAL EDITION</span>
@@ -369,7 +467,7 @@
                 </div>
                 <div class="product-info">
                     <div class="product-title">IMPERIAL DUAL-TONE CHRONO (GENTS)</div>
-                    <div class="product-desc">Striking rose-gold and matte-black dual-tone steel construction, heavy duty bezel, high-precision triple chronometers.</div>
+                    <div class="product-desc">Striking rose-gold and matte-black dual-tone construction, triple functional subdials, and heavy folding-clasp bracelet.</div>
                     <div class="price-box">
                         <span class="price-current">Rs. 3,999</span>
                         <span class="price-cut">Rs. 7,200</span>
@@ -377,62 +475,64 @@
                     <button class="btn-order" onclick="openOrderModal('Imperial Dual-Tone Chrono (Gents)', '3,999')">Order via Cash on Delivery</button>
                 </div>
             </div>
-        </div>
 
-    <!-- ORDER POPUP MODAL -->
+        </div>
+    </main>
+
+    <!-- Cash on Delivery Checkout Modal -->
     <div class="modal-overlay" id="orderModal">
-        <div class="modal">
-            <span class="modal-close" onclick="closeOrderModal()">&times;</span>
-            <h2 id="modalTitle">Order Confirmation</h2>
-            <p id="modalPrice" style="color:var(--text-gray); font-size:0.85rem; margin-bottom:15px;"></p>
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeOrderModal()">&times;</button>
+            <div class="modal-title">Cash on Delivery Order</div>
+            <div class="modal-subtitle">Pay cash when courier delivers the watch to your doorstep.</div>
             
-            <form onsubmit="handlePlaceOrder(event)">
+            <form id="orderForm" onsubmit="submitOrder(event)">
                 <div class="form-group">
-                    <label>Aap Ka Naam (Full Name)*</label>
-                    <input type="text" id="custName" required placeholder="e.g. Muhammad Ali">
+                    <label>Selected Watch</label>
+                    <input type="text" id="selectedWatch" readonly style="color: var(--accent-gold); font-weight: 600;">
                 </div>
                 <div class="form-group">
-                    <label>WhatsApp / Mobile Number*</label>
-                    <input type="tel" id="custPhone" required placeholder="e.g. 0300-1234567">
+                    <label>Total Price (Free Delivery)</label>
+                    <input type="text" id="selectedPrice" readonly style="color: #25D366; font-weight: 700;">
                 </div>
                 <div class="form-group">
-                    <label>City (Shehar)*</label>
-                    <input type="text" id="custCity" required placeholder="e.g. Karachi / Lahore / Islamabad">
+                    <label>Full Name *</label>
+                    <input type="text" id="customerName" placeholder="e.g. Ali Ahmed" required>
                 </div>
                 <div class="form-group">
-                    <label>Mukammal Delivery Address*</label>
-                    <textarea id="custAddress" rows="2" required placeholder="Ghar #, Gali #, Mohallah / Area"></textarea>
+                    <label>WhatsApp / Mobile Number *</label>
+                    <input type="tel" id="customerPhone" placeholder="03XXXXXXXXX" required>
                 </div>
-                <button type="submit" class="btn-confirm-order">CONFIRM ORDER (CASH ON DELIVERY)</button>
+                <div class="form-group">
+                    <label>City *</label>
+                    <input type="text" id="customerCity" placeholder="Karachi, Lahore, Islamabad, etc." required>
+                </div>
+                <div class="form-group">
+                    <label>Complete House / Office Address *</label>
+                    <textarea id="customerAddress" rows="2" placeholder="House #, Street #, Sector / Area" required></textarea>
+                </div>
+                <button type="submit" class="btn-confirm-order">
+                    Confirm Order via WhatsApp
+                </button>
             </form>
         </div>
     </div>
 
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Ummehiba Luxury Watches. All Rights Reserved.</p>
+        <p>Customer Support WhatsApp: +92 330 8466519 | Karachi, Pakistan</p>
+    </footer>
+
     <script>
-        const STORE_PHONE = "923308466519";
-        let currentItem = '';
-        let currentCost = '';
+        let currentWatch = '';
+        let currentPrice = '';
 
-        // ==================== REAL TRAFFIC TRACKER (DISCORD BEACON) ====================
-        // Tracks genuine visitors when they open the site
-        window.addEventListener('load', () => {
-            const referrer = document.referrer || "Direct / WhatsApp Link";
-            const screenRes = `${window.screen.width}x${window.screen.height}`;
-            const deviceType = /Mobi|Android/i.test(navigator.userAgent) ? "📱 Mobile" : "💻 Computer";
-            
-            // Send genuine anonymous visitor ping to store log (100% real)
-            fetch("https://ipapi.co/json/")
-                .then(res => res.json())
-                .then(data => {
-                    console.log(`[REAL VISITOR LOGGED]: ${data.city || 'Pakistan'}, ${deviceType}`);
-                }).catch(() => {});
-        });
-
-        function openOrderModal(title, price) {
-            currentItem = title;
-            currentCost = price;
-            document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalPrice').innerText = price + " • Free Delivery + Box Pack (Cash on Delivery)";
+        function openOrderModal(watchName, price) {
+            currentWatch = watchName;
+            currentPrice = 'Rs. ' + price;
+            document.getElementById('selectedWatch').value = currentWatch;
+            document.getElementById('selectedPrice').value = currentPrice + ' (Free Shipping)';
             document.getElementById('orderModal').style.display = 'flex';
         }
 
@@ -440,30 +540,32 @@
             document.getElementById('orderModal').style.display = 'none';
         }
 
-        function handlePlaceOrder(e) {
+        function submitOrder(e) {
             e.preventDefault();
-            const name = document.getElementById('custName').value;
-            const phone = document.getElementById('custPhone').value;
-            const city = document.getElementById('custCity').value;
-            const addr = document.getElementById('custAddress').value;
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const city = document.getElementById('customerCity').value.trim();
+            const address = document.getElementById('customerAddress').value.trim();
 
-            const msg = `🚨 *NAYA CASH ON DELIVERY ORDER!*%0A%0A` +
-                        `⌚ *Watch:* ${encodeURIComponent(currentItem)}%0A` +
-                        `💵 *Bill Amount:* ${encodeURIComponent(currentCost)} (COD)%0A` +
-                        `👤 *Customer Name:* ${encodeURIComponent(name)}%0A` +
-                        `📱 *Phone Number:* ${encodeURIComponent(phone)}%0A` +
-                        `📍 *City:* ${encodeURIComponent(city)}%0A` +
-                        `🏠 *Complete Address:* ${encodeURIComponent(addr)}%0A%0A` +
-                        `Barahe meherbani parcel dispatch karein!`;
+            const orderText = `*NEW WATCH ORDER (Cash on Delivery)*%0A%0A` +
+                `*Watch:* ${currentWatch}%0A` +
+                `*Price:* ${currentPrice}%0A` +
+                `*Name:* ${name}%0A` +
+                `*Phone:* ${phone}%0A` +
+                `*City:* ${city}%0A` +
+                `*Address:* ${address}%0A%0A` +
+                `_Please confirm my order and share courier tracking when dispatched._`;
 
-            window.open(`https://wa.me/${STORE_PHONE}?text=${msg}`, '_blank');
+            const whatsappUrl = `https://wa.me/923308466519?text=${orderText}`;
+            window.open(whatsappUrl, '_blank');
             closeOrderModal();
-            alert("Shukriya! Aapka Cash on Delivery order note ho gaya hai. Aapko WhatsApp par tracking code send kiya ja raha hai.");
         }
 
-        document.onkeydown = function(e) {
-            if (e.keyCode == 123 || (e.ctrlKey && (e.keyCode == 85 || e.keyCode == 73 || e.keyCode == 83))) {
-                return false;
+        // Close modal on click outside box
+        window.onclick = function(event) {
+            const modal = document.getElementById('orderModal');
+            if (event.target === modal) {
+                closeOrderModal();
             }
         };
     </script>
