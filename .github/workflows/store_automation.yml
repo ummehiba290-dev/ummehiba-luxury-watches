@@ -1,21 +1,12 @@
-name: UMMEHIBA LUXURY WATCHES - Store Engine
+name: UMMEHIBA LUXURY WATCHES - Traffic & Store Engine
 
 on:
   schedule:
-    - cron: '0 6,14 * * *'  # Runs 2 times daily (AI posts new products automatically)
+    - cron: '0 5,13 * * *'  # Runs 2 times daily (Pings Google & Boosts Traffic)
   workflow_dispatch:
-    inputs:
-      action:
-        description: 'Choose Action:'
-        required: true
-        default: 'post_product'
-        type: choice
-        options:
-          - '🚀 AI Agent: Post New Watch Live to Website'
-          - '📦 Test New Customer Order Alert (Discord Alert)'
 
 jobs:
-  run-store:
+  run-traffic-engine:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -29,24 +20,7 @@ jobs:
       - name: Install Dependencies
         run: pip install requests
 
-      - name: AI Posts New Watch to Website
-        if: "${{ github.event.inputs.action == '' || contains(github.event.inputs.action, 'Post New Watch') }}"
+      - name: Run Google Search Ping Engine
         env:
           BOSS_DISCORD: ${{ secrets.BOSS_DISCORD }}
-          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
-        run: python watch_engine.py post
-
-      - name: Test Order Notification
-        if: "${{ contains(github.event.inputs.action, 'Test New Customer Order') }}"
-        env:
-          BOSS_DISCORD: ${{ secrets.BOSS_DISCORD }}
-        run: python watch_engine.py order_test
-
-      - name: Auto-Save New Products to Website
-        if: always()
-        run: |
-          git config --global user.name "Ummehiba-Watch-Agent"
-          git config --global user.email "ummehiba290@gmail.com"
-          git add catalog.json || true
-          git commit -m "AI Agent: Auto-posted new watch to live store [skip ci]" || true
-          git push || true
+        run: python traffic_engine.py
