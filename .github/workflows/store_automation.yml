@@ -1,26 +1,34 @@
-name: UMMEHIBA LUXURY WATCHES - Traffic & Store Engine
+name: 🚀 Autonomous Store Traffic Engine
 
 on:
   schedule:
-    - cron: '0 5,13 * * *'  # Runs 2 times daily (Pings Google & Boosts Traffic)
-  workflow_dispatch:
+    - cron: '0 */6 * * *'  # Runs automatically every 6 hours
+  workflow_dispatch:        # Allows manual 1-click run
 
 jobs:
   run-traffic-engine:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v3
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v4
         with:
           python-version: '3.10'
 
       - name: Install Dependencies
         run: pip install requests
 
-      - name: Run Google Search Ping Engine
+      - name: Run Traffic Engine
         env:
-          BOSS_DISCORD: ${{ secrets.BOSS_DISCORD }}
-        run: python traffic_engine.py
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python traffic_agent.py
+
+      - name: Commit & Push New SEO Traffic Pages
+        run: |
+          git config --global user.name "TrafficBot-AI"
+          git config --global user.email "trafficbot@ummehibaluxury.com"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "🤖 Auto-Deploy New High-Intent Traffic Landing Page & Ping IndexNow" && git push)
