@@ -50,7 +50,7 @@ def send_discord_traffic_report(ping_res):
         print("[!] DISCORD_WEBHOOK not found.")
         return
 
-    now_utc = datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')
+    now_iso = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
     kw_str = ", ".join(random.sample(TARGET_KEYWORDS, 3))
 
     payload = {
@@ -89,13 +89,13 @@ def send_discord_traffic_report(ping_res):
             "footer": {
                 "text": "UMMEHIBA LUXURY WATCHES • Search Discovery Engine"
             },
-            "timestamp": datetime.utcnow().toISOString()
+            "timestamp": now_iso
         }]
     }
 
     try:
-        requests.post(DISCORD_WEBHOOK, json=payload, timeout=10)
-        print("[✓] Traffic report sent to Discord successfully.")
+        res = requests.post(DISCORD_WEBHOOK, json=payload, timeout=10)
+        print(f"[✓] Discord Status Code: {res.status_code}")
     except Exception as e:
         print(f"[!] Discord send failed: {e}")
 
