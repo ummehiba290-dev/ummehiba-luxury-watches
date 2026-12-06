@@ -1,9 +1,10 @@
-name: 🚀 Autonomous Store Traffic Engine
+name: Autonomous Store Traffic & SEO Engine
 
 on:
   schedule:
-    - cron: '0 */6 * * *'  # Runs every 6 hours automatically
-  workflow_dispatch:        # Allows manual 1-click test
+    # Runs every 6 hours automatically (4 times a day)
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Allows 1-click manual test run
 
 permissions:
   contents: write
@@ -11,22 +12,36 @@ permissions:
 jobs:
   run-traffic-engine:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Install Dependencies
-        run: pip install requests
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests google-generativeai
 
-      - name: Execute Search Traffic Booster
+      - name: Execute Traffic & Indexing Engine
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           DEALS_LOCK_WEBHOOK: ${{ secrets.DEALS_LOCK_WEBHOOK }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER }}
         run: python traffic_engine.py
+
+      - name: Persist Sitemap & SEO Metadata
+        run: |
+          git config --global user.name "Ummehiba-Store-Bot"
+          git config --global user.email "bot@ummehiba-watches.com"
+          git add sitemap.xml robots.txt catalog.json || true
+          git commit -m "chore: update live sitemap & search indexing state [skip ci]" || echo "No changes to commit"
+          git push origin main || echo "No changes to push"
