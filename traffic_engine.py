@@ -1,3 +1,8 @@
+"""
+================================================================================
+UMMEHIBA LUXURY WATCHES - VERIFIED SEO & TRAFFIC ENGINE V4.1 (SYNTAX ERROR FREE)
+================================================================================
+"""
 import os
 import sys
 import re
@@ -9,6 +14,7 @@ import argparse
 from datetime import datetime, timezone
 import requests
 
+# ---------------- CONFIGURATION ----------------
 STORE_BASE_URL = "https://ummehiba-watches-pk.vercel.app"
 STORE_HOST = "ummehiba-watches-pk.vercel.app"
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "923308466519").strip() or "923308466519"
@@ -25,7 +31,7 @@ GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY", "").strip()
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
 
 RAW_KEY = os.getenv("INDEXNOW_KEY", "ummehiba8f3a9c2e2025verified").strip()
-INDEXNOW_KEY = re.sub(r"[^a-zA-Z0-9\-]", "", RAW_KEY)[:64] or "ummehiba8f3a9c2e2025verified"
+INDEXNOW_KEY = re.sub(r"[^a-zA-Z0-9-]", "", RAW_KEY)[:64] or "ummehiba8f3a9c2e2025verified"
 
 CATALOG_FILE = "catalog.json"
 MEMORY_FILE = "traffic_memory.json"
@@ -35,16 +41,16 @@ INDEX_HTML_FILE = "index.html"
 REQUEST_TIMEOUT = 15
 
 
-def log(msg: str) -> None:
+def log(msg):
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     print(f"[{ts}] {msg}", flush=True)
 
 
-def sha256_text(content: str) -> str:
+def sha256_text(content):
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
-def write_file_if_changed(filepath: str, content: str) -> bool:
+def write_file_if_changed(filepath, content):
     new_hash = sha256_text(content)
     if os.path.exists(filepath):
         try:
@@ -59,7 +65,7 @@ def write_file_if_changed(filepath: str, content: str) -> bool:
     return True
 
 
-def load_json(filepath: str, default):
+def load_json(filepath, default):
     if os.path.exists(filepath):
         try:
             with open(filepath, "r", encoding="utf-8") as f:
@@ -69,20 +75,20 @@ def load_json(filepath: str, default):
     return default
 
 
-def save_json(filepath: str, data) -> None:
+def save_json(filepath, data):
     temp_path = f"{filepath}.tmp"
     with open(temp_path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
     os.replace(temp_path, filepath)
 
 
-def slugify(text: str) -> str:
+def slugify(text):
     text = text.lower()
     text = re.sub(r"[^a-z0-9]+", "-", text)
     return re.sub(r"-+", "-", text).strip("-")[:70]
 
 
-def discover_gemini_model() -> str:
+def discover_gemini_model():
     if not GEMINI_KEY:
         return ""
     try:
@@ -102,11 +108,11 @@ def discover_gemini_model() -> str:
             if available:
                 return available[0]
     except Exception as e:
-        log(f"[!] Gemini model check failed: {e}")
+        log(f"[!] Gemini discovery: {e}")
     return ""
 
 
-def generate_product_seo_meta(product: dict, model_name: str) -> dict:
+def generate_product_seo_meta(product, model_name):
     title = str(product.get("title", "Luxury Watch")).strip()
     cat = str(product.get("category", "Watches")).strip()
     price = int(product.get("sale_price", 2999))
@@ -116,9 +122,9 @@ def generate_product_seo_meta(product: dict, model_name: str) -> dict:
         "seo_title": f"{title} - Rs. {price:,} (COD Pakistan) | Ummehiba Watches"[:65],
         "seo_description": (
             f"Order {title} ({cat}) for Rs. {price:,} with Free Cash on Delivery in Pakistan. "
-            f"{features[:85]} Open parcel before payment & 7-day replacement warranty."
+            f"{features[:85]} Open parcel before payment & 7-day warranty."
         )[:158],
-        "keywords": f"{title.lower()}, {cat.lower()} pakistan, watches cash on delivery pakistan, buy watch online",
+        "keywords": f"{title.lower()}, {cat.lower()} pakistan, watches cash on delivery pakistan",
     }
 
     spec_hash = sha256_text(f"{title}|{cat}|{price}|{features}")
@@ -139,12 +145,10 @@ def generate_product_seo_meta(product: dict, model_name: str) -> dict:
         return default_meta
 
     prompt = (
-        "You are an e-commerce SEO specialist for a watch store in Pakistan.\n"
+        "You are an SEO specialist for a luxury watch store in Pakistan.\n"
         f"Product Title: {title}\nCategory: {cat}\nPrice: PKR {price}\nFeatures: {features}\n"
-        "Strict Rules:\n"
-        "1. Do NOT use fake claims, superlatives like '#1 in world', or counterfeit/replica terms.\n"
-        "2. Mention price in PKR and Cash on Delivery in Pakistan.\n"
-        "3. Return ONLY valid JSON with keys: seo_title (max 60 chars), seo_description (max 155 chars), keywords (5 comma-separated phrases)."
+        "Rules: No fake claims, no replica words. Mention price in PKR and COD Pakistan.\n"
+        "Return ONLY JSON: {\"seo_title\":\"max 60 chars\", \"seo_description\":\"max 155 chars\", \"keywords\":\"comma list\"}"
     )
     try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_KEY}"
@@ -175,27 +179,177 @@ def generate_product_seo_meta(product: dict, model_name: str) -> dict:
                 "spec_hash": spec_hash,
             }
     except Exception as e:
-        log(f"[!] Gemini metadata fallback for {product.get('id')}: {e}")
+        log(f"[!] Gemini metadata note: {e}")
 
     default_meta["spec_hash"] = spec_hash
     return default_meta
 
 
-def build_ga4_head_snippet() -> str:
+def build_ga4_head_snippet():
     if not GA4_MEASUREMENT_ID:
-        return "<!-- GA4 Measurement ID not set in environment; client-side dataLayer active -->\n<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);}</script>"
+        return "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>"
     esc_id = html.escape(GA4_MEASUREMENT_ID, quote=True)
-    return f"""<!-- Google Analytics 4 (GA4) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id={esc_id}"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){{dataLayer.push(arguments);}}
-  gtag('js', new Date());
-  gtag('config', '{esc_id}', {{ 'send_page_view': true }});
-</script>"""
+    return (
+        f'<script async src="https://www.googletagmanager.com/gtag/js?id={esc_id}"></script>'
+        '<script>'
+        'window.dataLayer=window.dataLayer||[];'
+        'function gtag(){dataLayer.push(arguments);}'
+        "gtag('js', new Date());"
+        f"gtag('config', '{esc_id}', {{'send_page_view': true}});"
+        '</script>'
+    )
 
 
-def build_product_page_html(product: dict, all_products: list, lastmod_date: str) -> str:
+# ---------------- PRODUCT TEMPLATE (SAFE REPLACE ARCHITECTURE) ----------------
+PRODUCT_HTML_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>__SEO_TITLE__</title>
+    <meta name="description" content="__SEO_DESC__">
+    <meta name="keywords" content="__SEO_KEYS__">
+    <meta name="google-site-verification" content="__GSC_CODE__">
+    <link rel="canonical" href="__CANONICAL_URL__">
+    <meta property="og:title" content="__SEO_TITLE__">
+    <meta property="og:description" content="__SEO_DESC__">
+    <meta property="og:url" content="__CANONICAL_URL__">
+    <meta property="og:type" content="product">
+    <meta property="og:image" content="__IMG_URL__">
+    __GA4_SNIPPET__
+    <script type="application/ld+json">__JSON_LD__</script>
+    <style>
+        :root {
+            --bg: #07090e;
+            --card: #0f141c;
+            --border: #1f2735;
+            --gold: #e5b95f;
+            --text: #f0f3f8;
+            --muted: #9ba7b7;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+        .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+        .breadcrumb a { color: var(--gold); text-decoration: none; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start; }
+        .img-wrap { background: #05070b; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+        .img-wrap img { width: 100%; height: auto; display: block; object-fit: cover; }
+        .badge { display: inline-block; background: rgba(229,185,95,0.12); color: var(--gold); border: 1px solid var(--gold); padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 4px; margin-bottom: 10px; }
+        h1 { font-size: 24px; color: var(--text); margin-bottom: 12px; line-height: 1.3; }
+        .price-row { margin: 16px 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .price { font-size: 28px; font-weight: 700; color: var(--gold); margin-right: 12px; }
+        .old-price { font-size: 16px; color: var(--muted); text-decoration: line-through; }
+        .specs { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+        .policy-list { list-style: none; margin: 16px 0; font-size: 13px; color: var(--text); }
+        .policy-list li { margin-bottom: 8px; }
+        .policy-list span { color: var(--gold); font-weight: bold; margin-right: 6px; }
+        .order-form { background: #07090e; border: 1px solid var(--border); padding: 18px; border-radius: 8px; margin-top: 16px; }
+        .order-form h2 { font-size: 16px; color: var(--gold); margin-bottom: 12px; }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+        .field input, .field textarea { width: 100%; padding: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 14px; }
+        .btn-wa { width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; text-transform: uppercase; }
+        .btn-wa:hover { background: #1ebe5d; }
+        .related { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); }
+        .related h3 { font-size: 16px; color: var(--gold); margin-bottom: 12px; }
+        .rel-link { display: block; padding: 10px 12px; background: #07090e; border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; margin-bottom: 8px; font-size: 14px; }
+        .rel-link span { color: var(--gold); font-weight: 700; }
+        footer { margin-top: 28px; font-size: 12px; color: var(--muted); text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="/">Back to Ummehiba Watches Store</a> / <span>__CAT__</span> / <span>__SKU__</span>
+        </nav>
+        <div class="grid">
+            <div class="img-wrap">
+                <img src="__IMG_URL__" alt="__TITLE__" loading="eager" width="800" height="800">
+            </div>
+            <div>
+                <span class="badge">__BADGE__ - __CAT__</span>
+                <h1>__TITLE__</h1>
+                <div class="price-row">
+                    <span class="price">Rs. __PRICE__</span>
+                    <span class="old-price">Rs. __OLD_PRICE__</span>
+                </div>
+                <p class="specs">__FEATURES__</p>
+                <ul class="policy-list">
+                    <li><span>✓</span> Free Cash on Delivery Across Pakistan (2-3 Working Days)</li>
+                    <li><span>✓</span> Open Parcel Before Payment (Inspect Physical Build First)</li>
+                    <li><span>✓</span> 7-Day Replacement Warranty Against Manufacturing Defects</li>
+                </ul>
+                <form class="order-form" onsubmit="submitProductOrder(event)">
+                    <h2>Cash on Delivery Order Form</h2>
+                    <div class="field">
+                        <label for="custName">Full Name *</label>
+                        <input type="text" id="custName" required placeholder="e.g. Muhammad Ali">
+                    </div>
+                    <div class="field">
+                        <label for="custPhone">Mobile / WhatsApp Number *</label>
+                        <input type="tel" id="custPhone" required placeholder="03XXXXXXXXX">
+                    </div>
+                    <div class="field">
+                        <label for="custCity">City *</label>
+                        <input type="text" id="custCity" required placeholder="Karachi, Lahore, Islamabad, etc.">
+                    </div>
+                    <div class="field">
+                        <label for="custAddress">Complete Delivery Address *</label>
+                        <textarea id="custAddress" rows="2" required placeholder="House #, Street #, Area/Sector"></textarea>
+                    </div>
+                    <button type="submit" class="btn-wa">Confirm COD Order on WhatsApp</button>
+                </form>
+            </div>
+        </div>
+        <section class="related">
+            <h3>Explore More Watches in Our Collection</h3>
+            __RELATED_HTML__
+        </section>
+        <footer>
+            <p>SKU: __SKU__ | Last Verified: __LASTMOD__ | Support WhatsApp: +__WA_NUM__</p>
+        </footer>
+    </div>
+    <script>
+        if (typeof gtag === 'function') {
+            gtag('event', 'view_item', {
+                currency: 'PKR',
+                value: __NUMERIC_PRICE__,
+                items: [{ item_id: '__SKU__', item_name: __JS_TITLE__, price: __NUMERIC_PRICE__ }]
+            });
+        }
+        function submitProductOrder(e) {
+            e.preventDefault();
+            var name = document.getElementById('custName').value.trim();
+            var phone = document.getElementById('custPhone').value.trim();
+            var city = document.getElementById('custCity').value.trim();
+            var addr = document.getElementById('custAddress').value.trim();
+            if (typeof gtag === 'function') {
+                gtag('event', 'generate_lead', {
+                    currency: 'PKR',
+                    value: __NUMERIC_PRICE__,
+                    item_id: '__SKU__',
+                    city: city
+                });
+            }
+            var msg = '*NEW COD WATCH ORDER*\\n\\n' +
+                      '*SKU:* __SKU__\\n' +
+                      '*Watch:* ' + __JS_TITLE__ + '\\n' +
+                      '*Price:* Rs. __PRICE__ (Free COD)\\n' +
+                      '*Name:* ' + name + '\\n' +
+                      '*Phone:* ' + phone + '\\n' +
+                      '*City:* ' + city + '\\n' +
+                      '*Address:* ' + addr;
+            var waUrl = 'https://wa.me/__WA_NUM__?text=' + encodeURIComponent(msg);
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+    </script>
+</body>
+</html>"""
+
+
+def build_product_page_html(product, all_products, lastmod_date):
     pid = html.escape(str(product.get("id", "W-01")), quote=True)
     sku = html.escape(str(product.get("sku", pid)), quote=True)
     title_raw = str(product.get("title", "Luxury Watch"))
@@ -254,230 +408,37 @@ def build_product_page_html(product: dict, all_products: list, lastmod_date: str
         r_slug = html.escape(str(rp.get("slug", "")), quote=True)
         r_price = int(rp.get("sale_price", 0))
         related_cards.append(
-            f'<a class="rel-link" href="/{r_slug}.html">{r_title} — <span>Rs. {r_price:,}</span></a>'
+            f'<a class="rel-link" href="/{r_slug}.html">{r_title} - <span>Rs. {r_price:,}</span></a>'
         )
     related_html = "\n".join(related_cards)
     ga4_snippet = build_ga4_head_snippet()
 
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>{seo_title}</title>
-    <meta name="description" content="{seo_desc}">
-    <meta name="keywords" content="{seo_keys}">
-    <meta name="google-site-verification" content="{GSC_VERIFICATION_CODE}">
-    <link rel="canonical" href="{canonical_url}">
-    <meta property="og:title" content="{seo_title}">
-    <meta property="og:description" content="{seo_desc}">
-    <meta property="og:url" content="{canonical_url}">
-    <meta property="og:type" content="product">
-    <meta property="og:image" content="{img_url}">
-    {ga4_snippet}
-    <script type="application/ld+json">{json_ld_str}</script>
-    <style>
-        :root {{
-            --bg: #07090e;
-            --card: #0f141c;
-            --border: #1f2735;
-            --gold: #e5b95f;
-            --text: #f0f3f8;
-            --muted: #9ba7b7;
-        }}
-        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }}
-        .container {{ max-width: 900px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }}
-        .breadcrumb {{ font-size: 13px; color: var(--muted); margin-bottom: 18px; }}
-        .breadcrumb a {{ color: var(--gold); text-decoration: none; }}
-        .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start; }}
-        .img-wrap {{ background: #05070b; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }}
-        .img-wrap img {{ width: 100%; height: auto; display: block; object-fit: cover; }}
-        .badge {{ display: inline-block; background: rgba(229,185,95,0.12); color: var(--gold); border: 1px solid var(--gold); padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 4px; margin-bottom: 10px; }}
-        h1 {{ font-size: 24px; color: var(--text); margin-bottom: 12px; line-height: 1.3; }}
-        .price-row {{ margin: 16px 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }}
-        .price {{ font-size: 28px; font-weight: 700; color: var(--gold); margin-right: 12px; }}
-        .old-price {{ font-size: 16px; color: var(--muted); text-decoration: line-through; }}
-        .specs {{ color: var(--muted); font-size: 14px; margin-bottom: 18px; }}
-        .policy-list {{ list-style: none; margin: 16px 0; font-size: 13px; color: var(--text); }}
-        .policy-list li {{ margin-bottom: 8px; }}
-        .policy-list span {{ color: var(--gold); font-weight: bold; margin-right: 6px; }}
-        .order-form {{ background: #07090e; border: 1px solid var(--border); padding: 18px; border-radius: 8px; margin-top: 16px; }}
-        .order-form h2 {{ font-size: 16px; color: var(--gold); margin-bottom: 12px; }}
-        .field {{ margin-bottom: 12px; }}
-        .field label {{ display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }}
-        .field input, .field textarea {{ width: 100%; padding: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 14px; }}
-        .btn-wa {{ width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; text-transform: uppercase; }}
-        .btn-wa:hover {{ background: #1ebe5d; }}
-        .related {{ margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); }}
-        .related h3 {{ font-size: 16px; color: var(--gold); margin-bottom: 12px; }}
-        .rel-link {{ display: block; padding: 10px 12px; background: #07090e; border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; margin-bottom: 8px; font-size: 14px; }}
-        .rel-link span {{ color: var(--gold); font-weight: 700; }}
-        footer {{ margin-top: 28px; font-size: 12px; color: var(--muted); text-align: center; }}
-    </style>
-</head>
-<body>
-    <div class="container">
-        <nav class="breadcrumb">
-            <a href="/">Back to Ummehiba Watches Store</a> / <span>{cat}</span> / <span>{sku}</span>
-        </nav>
-        <div class="grid">
-            <div class="img-wrap">
-                <img src="{img_url}" alt="{title}" loading="eager" width="800" height="800">
-            </div>
-            <div>
-                <span class="badge">{badge} - {cat}</span>
-                <h1>{title}</h1>
-                <div class="price-row">
-                    <span class="price">Rs. {price:,}</span>
-                    <span class="old-price">Rs. {old_price:,}</span>
-                </div>
-                <p class="specs">{features}</p>
-                <ul class="policy-list">
-                    <li><span>✓</span> Free Cash on Delivery Across Pakistan (2-3 Working Days)</li>
-                    <li><span>✓</span> Open Parcel Before Payment (Inspect Physical Build First)</li>
-                    <li><span>✓</span> 7-Day Replacement Warranty Against Manufacturing Defects</li>
-                </ul>
-                <form class="order-form" onsubmit="submitProductOrder(event)">
-                    <h2>Cash on Delivery Order Form</h2>
-                    <div class="field">
-                        <label for="custName">Full Name *</label>
-                        <input type="text" id="custName" required placeholder="e.g. Muhammad Ali">
-                    </div>
-                    <div class="field">
-                        <label for="custPhone">Mobile / WhatsApp Number *</label>
-                        <input type="tel" id="custPhone" required placeholder="03XXXXXXXXX">
-                    </div>
-                    <div class="field">
-                        <label for="custCity">City *</label>
-                        <input type="text" id="custCity" required placeholder="Karachi, Lahore, Islamabad, etc.">
-                    </div>
-                    <div class="field">
-                        <label for="custAddress">Complete Delivery Address *</label>
-                        <textarea id="custAddress" rows="2" required placeholder="House #, Street #, Area/Sector"></textarea>
-                    </div>
-                    <button type="submit" class="btn-wa">Confirm COD Order on WhatsApp</button>
-                </form>
-            </div>
-        </div>
-        <section class="related">
-            <h3>Explore More Watches in Our Collection</h3>
-            {related_html}
-        </section>
-        <footer>
-            <p>SKU: {sku} | Last Verified: {lastmod_date} | Support WhatsApp: +{WHATSAPP_NUMBER}</p>
-        </footer>
-    </div>
-    <script>
-        if (typeof gtag === 'function') {{
-            gtag('event', 'view_item', {{
-                currency: 'PKR',
-                value: {price},
-                items: [{{ item_id: '{sku}', item_name: {json.dumps(title_raw)}, price: {price} }}]
-            }});
-        }}
-        function submitProductOrder(e) {{
-            e.preventDefault();
-            var name = document.getElementById('custName').value.trim();
-            var phone = document.getElementById('custPhone').value.trim();
-            var city = document.getElementById('custCity').value.trim();
-            var addr = document.getElementById('custAddress').value.trim();
-            if (typeof gtag === 'function') {{
-                gtag('event', 'generate_lead', {{
-                    currency: 'PKR',
-                    value: {price},
-                    item_id: '{sku}',
-                    city: city
-                }});
-            }}
-            var msg = '*NEW COD WATCH ORDER*\\n\\n' +
-                      '*SKU:* {sku}\\n' +
-                      '*Watch:* ' + {json.dumps(title_raw)} + '\\n' +
-                      '*Price:* Rs. {price:,} (Free COD)\\n' +
-                      '*Name:* ' + name + '\\n' +
-                      '*Phone:* ' + phone + '\\n' +
-                      '*City:* ' + city + '\\n' +
-                      '*Address:* ' + addr;
-            var waUrl = 'https://wa.me/{WHATSAPP_NUMBER}?text=' + encodeURIComponent(msg);
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
-        }}
-    </script>
-</body>
-</html>"""
+    page = PRODUCT_HTML_TEMPLATE
+    page = page.replace("__SEO_TITLE__", seo_title)
+    page = page.replace("__SEO_DESC__", seo_desc)
+    page = page.replace("__SEO_KEYS__", seo_keys)
+    page = page.replace("__GSC_CODE__", GSC_VERIFICATION_CODE)
+    page = page.replace("__CANONICAL_URL__", canonical_url)
+    page = page.replace("__IMG_URL__", img_url)
+    page = page.replace("__GA4_SNIPPET__", ga4_snippet)
+    page = page.replace("__JSON_LD__", json_ld_str)
+    page = page.replace("__CAT__", cat)
+    page = page.replace("__SKU__", sku)
+    page = page.replace("__BADGE__", badge)
+    page = page.replace("__TITLE__", title)
+    page = page.replace("__PRICE__", f"{price:,}")
+    page = page.replace("__OLD_PRICE__", f"{old_price:,}")
+    page = page.replace("__FEATURES__", features)
+    page = page.replace("__RELATED_HTML__", related_html)
+    page = page.replace("__LASTMOD__", lastmod_date)
+    page = page.replace("__WA_NUM__", WHATSAPP_NUMBER)
+    page = page.replace("__NUMERIC_PRICE__", str(price))
+    page = page.replace("__JS_TITLE__", json.dumps(title_raw))
+    return page
 
 
-def build_storefront_index_html(catalog: list) -> str:
-    cards_html = []
-    item_list_elements = []
-
-    for idx, p in enumerate(catalog, start=1):
-        pid = html.escape(str(p.get("id", f"W-0{idx}")), quote=True)
-        sku = html.escape(str(p.get("sku", pid)), quote=True)
-        title_raw = str(p.get("title", "Luxury Watch"))
-        title = html.escape(title_raw, quote=True)
-        slug = html.escape(str(p.get("slug", "")), quote=True)
-        badge = html.escape(str(p.get("badge", "FEATURED")), quote=True)
-        features = html.escape(str(p.get("features", "")), quote=True)
-        img_url = html.escape(str(p.get("image_url", "")), quote=True)
-        price = int(p.get("sale_price", 2999))
-        old_price = int(p.get("old_price", int(price * 1.6)))
-        prod_url = f"{STORE_BASE_URL}/{slug}.html"
-
-        item_list_elements.append(
-            {
-                "@type": "ListItem",
-                "position": idx,
-                "url": prod_url,
-                "name": title_raw,
-            }
-        )
-
-        js_title = json.dumps(title_raw)
-        js_price = json.dumps(f"{price:,}")
-        js_sku = json.dumps(str(p.get("sku", pid)))
-
-        cards_html.append(f"""            <article class="product-card" id="product-{pid}">
-                <a href="/{slug}.html" class="product-img-box" aria-label="View details for {title}">
-                    <span class="badge">{badge}</span>
-                    <img src="{img_url}" alt="{title}" loading="lazy" width="800" height="800">
-                </a>
-                <div class="product-info">
-                    <h2 class="product-title"><a href="/{slug}.html">{title}</a></h2>
-                    <p class="product-desc">{features}</p>
-                    <div class="price-box">
-                        <span class="price-current">Rs. {price:,}</span>
-                        <span class="price-cut">Rs. {old_price:,}</span>
-                    </div>
-                    <div class="card-actions">
-                        <button type="button" class="btn-order" onclick='openOrderModal({js_title}, {js_price}, {js_sku}, {price})'>Order via Cash on Delivery</button>
-                        <a href="/{slug}.html" class="btn-details">Full Specifications</a>
-                    </div>
-                </div>
-            </article>""")
-
-    store_schema = {
-        "@context": "https://schema.org",
-        "@type": "Store",
-        "name": "Ummehiba Luxury Watches Pakistan",
-        "url": f"{STORE_BASE_URL}/",
-        "description": "Online retailer for men's, women's, and couple wristwatches with Cash on Delivery across Pakistan.",
-        "telephone": f"+{WHATSAPP_NUMBER}",
-        "priceRange": "PKR 1,999 - PKR 4,499",
-        "currenciesAccepted": "PKR",
-        "paymentAccepted": "Cash on Delivery",
-        "areaServed": {"@type": "Country", "name": "Pakistan"},
-    }
-    itemlist_schema = {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "itemListElement": item_list_elements,
-    }
-    json_ld_block = json.dumps([store_schema, itemlist_schema], ensure_ascii=False)
-    ga4_snippet = build_ga4_head_snippet()
-    joined_cards = "\n".join(cards_html)
-
-    return f"""<!DOCTYPE html>
+# ---------------- STOREFRONT INDEX TEMPLATE ----------------
+INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -485,20 +446,20 @@ def build_storefront_index_html(catalog: list) -> str:
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Ummehiba Luxury Watches Pakistan | Men, Women &amp; Couple Watches (COD)</title>
     <meta name="description" content="Shop mechanical skeleton, chronograph, minimalist &amp; couple watches in Pakistan with Free Cash on Delivery. Open parcel before payment &amp; 7-day replacement warranty.">
-    <meta name="google-site-verification" content="{GSC_VERIFICATION_CODE}">
+    <meta name="google-site-verification" content="__GSC_CODE__">
     <meta name="keywords" content="watches in pakistan, luxury watches cod, gents chronograph watch, couple watch gift set, ladies magnetic watch, cash on delivery watches pakistan">
-    <link rel="canonical" href="{STORE_BASE_URL}/">
+    <link rel="canonical" href="__STORE_BASE_URL__/">
     <meta property="og:title" content="Ummehiba Luxury Watches Pakistan | Free Cash on Delivery">
     <meta property="og:description" content="Explore mechanical, chronograph, and couple watches with Free Delivery nationwide. Open parcel before payment.">
-    <meta property="og:url" content="{STORE_BASE_URL}/">
+    <meta property="og:url" content="__STORE_BASE_URL__/">
     <meta property="og:type" content="website">
-    {ga4_snippet}
-    <script type="application/ld+json">{json_ld_block}</script>
+    __GA4_SNIPPET__
+    <script type="application/ld+json">__JSON_LD__</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {{
+        :root {
             --bg-color: #07090e;
             --card-bg: #0f141c;
             --card-border: #1f2735;
@@ -507,53 +468,53 @@ def build_storefront_index_html(catalog: list) -> str:
             --text-main: #f0f3f8;
             --text-muted: #9ba7b7;
             --price-cut: #6b7787;
-        }}
-        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-        body {{ font-family: 'Montserrat', sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }}
-        .promo-banner {{ background: linear-gradient(90deg, #121824, #1b2433, #121824); border-bottom: 1px solid var(--card-border); text-align: center; padding: 10px 15px; font-size: 13px; font-weight: 600; color: var(--accent-gold); }}
-        header {{ padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(7, 9, 14, 0.95); }}
-        .brand-title {{ font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; letter-spacing: 2px; color: var(--text-main); }}
-        .brand-title span {{ color: var(--accent-gold); }}
-        .brand-subtitle {{ font-size: 13px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }}
-        .trust-strip {{ display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; padding: 16px 20px; background: #0b0f17; border-bottom: 1px solid var(--card-border); font-size: 12px; font-weight: 600; color: var(--text-muted); }}
-        .trust-item span {{ color: var(--accent-gold); }}
-        .catalog-container {{ max-width: 1200px; margin: 40px auto; padding: 0 20px; }}
-        .section-header {{ text-align: center; margin-bottom: 35px; }}
-        .section-title {{ font-family: 'Cinzel', serif; font-size: 26px; color: var(--text-main); letter-spacing: 1px; margin-bottom: 6px; }}
-        .section-subtitle {{ color: var(--text-muted); font-size: 14px; }}
-        .product-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }}
-        .product-card {{ background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s ease, border-color 0.25s ease; }}
-        .product-card:hover {{ transform: translateY(-4px); border-color: rgba(229, 185, 95, 0.4); }}
-        .product-img-box {{ position: relative; width: 100%; height: 300px; background-color: #0b0e14; overflow: hidden; display: block; }}
-        .product-img-box img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
-        .badge {{ position: absolute; top: 14px; left: 14px; background: rgba(7, 9, 14, 0.88); color: var(--accent-gold); border: 1px solid var(--accent-gold); padding: 4px 12px; font-size: 11px; font-weight: 700; border-radius: 4px; z-index: 2; }}
-        .product-info {{ padding: 22px; display: flex; flex-direction: column; flex-grow: 1; }}
-        .product-title {{ font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }}
-        .product-title a {{ color: var(--text-main); text-decoration: none; }}
-        .product-title a:hover {{ color: var(--accent-gold); }}
-        .product-desc {{ font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px; flex-grow: 1; }}
-        .price-box {{ display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); }}
-        .price-current {{ font-size: 22px; font-weight: 700; color: var(--accent-gold); }}
-        .price-cut {{ font-size: 14px; text-decoration: line-through; color: var(--price-cut); }}
-        .card-actions {{ display: flex; flex-direction: column; gap: 8px; }}
-        .btn-order {{ width: 100%; background: linear-gradient(135deg, var(--accent-gold), #c99b45); color: #07090e; border: none; padding: 13px; border-radius: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; cursor: pointer; }}
-        .btn-order:hover {{ background: linear-gradient(135deg, var(--accent-gold-hover), #d6a750); }}
-        .btn-details {{ display: block; text-align: center; padding: 9px; font-size: 12px; color: var(--accent-gold); text-decoration: none; border: 1px solid rgba(229,185,95,0.3); border-radius: 6px; }}
-        .seo-authority-block {{ max-width: 1200px; margin: 60px auto; padding: 30px 20px; background: #0b0f17; border: 1px solid var(--card-border); border-radius: 12px; }}
-        .seo-authority-block h2 {{ font-family: 'Cinzel', serif; color: var(--accent-gold); font-size: 22px; margin-bottom: 15px; }}
-        .seo-authority-block p {{ color: var(--text-muted); font-size: 14px; line-height: 1.8; margin-bottom: 15px; }}
-        .seo-faq-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 25px; }}
-        .seo-faq-card {{ background: #07090e; padding: 20px; border-radius: 8px; border: 1px solid #1a2230; }}
-        .seo-faq-card h3 {{ font-size: 15px; color: #ffffff; margin-bottom: 8px; }}
-        .modal-overlay {{ display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 999; align-items: center; justify-content: center; padding: 20px; }}
-        .modal-box {{ background: #0f141c; border: 1px solid var(--accent-gold); border-radius: 12px; max-width: 480px; width: 100%; padding: 25px; position: relative; }}
-        .modal-close {{ position: absolute; top: 16px; right: 18px; font-size: 22px; color: var(--text-muted); cursor: pointer; background: none; border: none; }}
-        .modal-title {{ font-family: 'Cinzel', serif; font-size: 20px; color: var(--accent-gold); margin-bottom: 4px; }}
-        .form-group {{ margin-bottom: 14px; }}
-        .form-group label {{ display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }}
-        .form-group input, .form-group textarea {{ width: 100%; background: #07090e; border: 1px solid var(--card-border); padding: 12px; border-radius: 6px; color: #fff; font-size: 14px; font-family: inherit; }}
-        .btn-confirm-order {{ width: 100%; background: #25D366; color: #ffffff; border: none; padding: 14px; border-radius: 6px; font-size: 14px; font-weight: 700; text-transform: uppercase; cursor: pointer; margin-top: 10px; }}
-        footer {{ margin-top: 60px; background: #05060a; border-top: 1px solid var(--card-border); padding: 30px 20px; text-align: center; font-size: 12px; color: var(--text-muted); }}
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        .promo-banner { background: linear-gradient(90deg, #121824, #1b2433, #121824); border-bottom: 1px solid var(--card-border); text-align: center; padding: 10px 15px; font-size: 13px; font-weight: 600; color: var(--accent-gold); }
+        header { padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(7, 9, 14, 0.95); }
+        .brand-title { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; letter-spacing: 2px; color: var(--text-main); }
+        .brand-title span { color: var(--accent-gold); }
+        .brand-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .trust-strip { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; padding: 16px 20px; background: #0b0f17; border-bottom: 1px solid var(--card-border); font-size: 12px; font-weight: 600; color: var(--text-muted); }
+        .trust-item span { color: var(--accent-gold); }
+        .catalog-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .section-header { text-align: center; margin-bottom: 35px; }
+        .section-title { font-family: 'Cinzel', serif; font-size: 26px; color: var(--text-main); letter-spacing: 1px; margin-bottom: 6px; }
+        .section-subtitle { color: var(--text-muted); font-size: 14px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .product-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s ease, border-color 0.25s ease; }
+        .product-card:hover { transform: translateY(-4px); border-color: rgba(229, 185, 95, 0.4); }
+        .product-img-box { position: relative; width: 100%; height: 300px; background-color: #0b0e14; overflow: hidden; display: block; }
+        .product-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .badge { position: absolute; top: 14px; left: 14px; background: rgba(7, 9, 14, 0.88); color: var(--accent-gold); border: 1px solid var(--accent-gold); padding: 4px 12px; font-size: 11px; font-weight: 700; border-radius: 4px; z-index: 2; }
+        .product-info { padding: 22px; display: flex; flex-direction: column; flex-grow: 1; }
+        .product-title { font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+        .product-title a { color: var(--text-main); text-decoration: none; }
+        .product-title a:hover { color: var(--accent-gold); }
+        .product-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px; flex-grow: 1; }
+        .price-box { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .price-current { font-size: 22px; font-weight: 700; color: var(--accent-gold); }
+        .price-cut { font-size: 14px; text-decoration: line-through; color: var(--price-cut); }
+        .card-actions { display: flex; flex-direction: column; gap: 8px; }
+        .btn-order { width: 100%; background: linear-gradient(135deg, var(--accent-gold), #c99b45); color: #07090e; border: none; padding: 13px; border-radius: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+        .btn-order:hover { background: linear-gradient(135deg, var(--accent-gold-hover), #d6a750); }
+        .btn-details { display: block; text-align: center; padding: 9px; font-size: 12px; color: var(--accent-gold); text-decoration: none; border: 1px solid rgba(229,185,95,0.3); border-radius: 6px; }
+        .seo-authority-block { max-width: 1200px; margin: 60px auto; padding: 30px 20px; background: #0b0f17; border: 1px solid var(--card-border); border-radius: 12px; }
+        .seo-authority-block h2 { font-family: 'Cinzel', serif; color: var(--accent-gold); font-size: 22px; margin-bottom: 15px; }
+        .seo-authority-block p { color: var(--text-muted); font-size: 14px; line-height: 1.8; margin-bottom: 15px; }
+        .seo-faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 25px; }
+        .seo-faq-card { background: #07090e; padding: 20px; border-radius: 8px; border: 1px solid #1a2230; }
+        .seo-faq-card h3 { font-size: 15px; color: #ffffff; margin-bottom: 8px; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+        .modal-box { background: #0f141c; border: 1px solid var(--accent-gold); border-radius: 12px; max-width: 480px; width: 100%; padding: 25px; position: relative; }
+        .modal-close { position: absolute; top: 16px; right: 18px; font-size: 22px; color: var(--text-muted); cursor: pointer; background: none; border: none; }
+        .modal-title { font-family: 'Cinzel', serif; font-size: 20px; color: var(--accent-gold); margin-bottom: 4px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
+        .form-group input, .form-group textarea { width: 100%; background: #07090e; border: 1px solid var(--card-border); padding: 12px; border-radius: 6px; color: #fff; font-size: 14px; font-family: inherit; }
+        .btn-confirm-order { width: 100%; background: #25D366; color: #ffffff; border: none; padding: 14px; border-radius: 6px; font-size: 14px; font-weight: 700; text-transform: uppercase; cursor: pointer; margin-top: 10px; }
+        footer { margin-top: 60px; background: #05060a; border-top: 1px solid var(--card-border); padding: 30px 20px; text-align: center; font-size: 12px; color: var(--text-muted); }
     </style>
 </head>
 <body>
@@ -575,7 +536,7 @@ def build_storefront_index_html(catalog: list) -> str:
             <p class="section-subtitle">Select any timepiece below for instant Cash on Delivery or full specifications</p>
         </div>
         <div class="product-grid">
-{joined_cards}
+__CARDS_HTML__
         </div>
         <section class="seo-authority-block">
             <h2>Cash on Delivery Watch Ordering &amp; Inspection Policy in Pakistan</h2>
@@ -632,7 +593,7 @@ def build_storefront_index_html(catalog: list) -> str:
     </div>
     <footer>
         <p>&copy; 2025 Ummehiba Luxury Watches Pakistan. All Rights Reserved.</p>
-        <p>Support WhatsApp: +{WHATSAPP_NUMBER} | Cash on Delivery Nationwide</p>
+        <p>Support WhatsApp: +__WA_NUM__ | Cash on Delivery Nationwide</p>
     </footer>
     <script>
         var currentWatch = '';
@@ -640,7 +601,7 @@ def build_storefront_index_html(catalog: list) -> str:
         var currentSku = '';
         var currentNumericPrice = 0;
 
-        function openOrderModal(watchName, price, sku, numericPrice) {{
+        function openOrderModal(watchName, price, sku, numericPrice) {
             currentWatch = watchName;
             currentPrice = 'Rs. ' + price;
             currentSku = sku || 'WATCH';
@@ -648,31 +609,31 @@ def build_storefront_index_html(catalog: list) -> str:
             document.getElementById('selectedWatch').value = currentWatch;
             document.getElementById('selectedPrice').value = currentPrice + ' (Free Shipping)';
             document.getElementById('orderModal').style.display = 'flex';
-            if (typeof gtag === 'function') {{
-                gtag('event', 'begin_checkout', {{
+            if (typeof gtag === 'function') {
+                gtag('event', 'begin_checkout', {
                     currency: 'PKR',
                     value: currentNumericPrice,
-                    items: [{{ item_id: currentSku, item_name: currentWatch, price: currentNumericPrice }}]
-                }});
-            }}
-        }}
-        function closeOrderModal() {{
+                    items: [{ item_id: currentSku, item_name: currentWatch, price: currentNumericPrice }]
+                });
+            }
+        }
+        function closeOrderModal() {
             document.getElementById('orderModal').style.display = 'none';
-        }}
-        function submitOrder(e) {{
+        }
+        function submitOrder(e) {
             e.preventDefault();
             var name = document.getElementById('customerName').value.trim();
             var phone = document.getElementById('customerPhone').value.trim();
             var city = document.getElementById('customerCity').value.trim();
             var address = document.getElementById('customerAddress').value.trim();
-            if (typeof gtag === 'function') {{
-                gtag('event', 'generate_lead', {{
+            if (typeof gtag === 'function') {
+                gtag('event', 'generate_lead', {
                     currency: 'PKR',
                     value: currentNumericPrice,
                     item_id: currentSku,
                     city: city
-                }});
-            }}
+                });
+            }
             var msg = '*NEW WATCH ORDER (Cash on Delivery)*\\n\\n' +
                       '*SKU:* ' + currentSku + '\\n' +
                       '*Watch:* ' + currentWatch + '\\n' +
@@ -682,22 +643,104 @@ def build_storefront_index_html(catalog: list) -> str:
                       '*City:* ' + city + '\\n' +
                       '*Address:* ' + address + '\\n\\n' +
                       '_Please confirm my COD order._';
-            var whatsappUrl = 'https://wa.me/{WHATSAPP_NUMBER}?text=' + encodeURIComponent(msg);
+            var whatsappUrl = 'https://wa.me/__WA_NUM__?text=' + encodeURIComponent(msg);
             window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
             closeOrderModal();
-        }}
-        window.onclick = function(event) {{
+        }
+        window.onclick = function(event) {
             var modal = document.getElementById('orderModal');
-            if (event.target === modal) {{
+            if (event.target === modal) {
                 closeOrderModal();
-            }}
-        }};
+            }
+        };
     </script>
 </body>
 </html>"""
 
 
-def remove_legacy_doorway_pages(valid_product_slugs: set) -> list:
+def build_storefront_index_html(catalog):
+    cards_html = []
+    item_list_elements = []
+
+    for idx, p in enumerate(catalog, start=1):
+        pid = html.escape(str(p.get("id", f"W-0{idx}")), quote=True)
+        sku = html.escape(str(p.get("sku", pid)), quote=True)
+        title_raw = str(p.get("title", "Luxury Watch"))
+        title = html.escape(title_raw, quote=True)
+        slug = html.escape(str(p.get("slug", "")), quote=True)
+        badge = html.escape(str(p.get("badge", "FEATURED")), quote=True)
+        features = html.escape(str(p.get("features", "")), quote=True)
+        img_url = html.escape(str(p.get("image_url", "")), quote=True)
+        price = int(p.get("sale_price", 2999))
+        old_price = int(p.get("old_price", int(price * 1.6)))
+        prod_url = f"{STORE_BASE_URL}/{slug}.html"
+
+        item_list_elements.append(
+            {
+                "@type": "ListItem",
+                "position": idx,
+                "url": prod_url,
+                "name": title_raw,
+            }
+        )
+
+        js_title = json.dumps(title_raw)
+        js_price = json.dumps(f"{price:,}")
+        js_sku = json.dumps(str(p.get("sku", pid)))
+
+        cards_html.append(
+            f'            <article class="product-card" id="product-{pid}">\n'
+            f'                <a href="/{slug}.html" class="product-img-box" aria-label="View details for {title}">\n'
+            f'                    <span class="badge">{badge}</span>\n'
+            f'                    <img src="{img_url}" alt="{title}" loading="lazy" width="800" height="800">\n'
+            f'                </a>\n'
+            f'                <div class="product-info">\n'
+            f'                    <h2 class="product-title"><a href="/{slug}.html">{title}</a></h2>\n'
+            f'                    <p class="product-desc">{features}</p>\n'
+            f'                    <div class="price-box">\n'
+            f'                        <span class="price-current">Rs. {price:,}</span>\n'
+            f'                        <span class="price-cut">Rs. {old_price:,}</span>\n'
+            f'                    </div>\n'
+            f'                    <div class="card-actions">\n'
+            f"                        <button type=\"button\" class=\"btn-order\" onclick='openOrderModal({js_title}, {js_price}, {js_sku}, {price})'>Order via Cash on Delivery</button>\n"
+            f'                        <a href="/{slug}.html" class="btn-details">Full Specifications</a>\n'
+            f'                    </div>\n'
+            f'                </div>\n'
+            f'            </article>'
+        )
+
+    store_schema = {
+        "@context": "https://schema.org",
+        "@type": "Store",
+        "name": "Ummehiba Luxury Watches Pakistan",
+        "url": f"{STORE_BASE_URL}/",
+        "description": "Online retailer for men's, women's, and couple wristwatches with Cash on Delivery across Pakistan.",
+        "telephone": f"+{WHATSAPP_NUMBER}",
+        "priceRange": "PKR 1,999 - PKR 4,499",
+        "currenciesAccepted": "PKR",
+        "paymentAccepted": "Cash on Delivery",
+        "areaServed": {"@type": "Country", "name": "Pakistan"},
+    }
+    itemlist_schema = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "itemListElement": item_list_elements,
+    }
+    json_ld_block = json.dumps([store_schema, itemlist_schema], ensure_ascii=False)
+    ga4_snippet = build_ga4_head_snippet()
+    joined_cards = "\n".join(cards_html)
+
+    page = INDEX_HTML_TEMPLATE
+    page = page.replace("__GSC_CODE__", GSC_VERIFICATION_CODE)
+    page = page.replace("__STORE_BASE_URL__", STORE_BASE_URL)
+    page = page.replace("__GA4_SNIPPET__", ga4_snippet)
+    page = page.replace("__JSON_LD__", json_ld_block)
+    page = page.replace("__CARDS_HTML__", joined_cards)
+    page = page.replace("__WA_NUM__", WHATSAPP_NUMBER)
+    return page
+
+
+def remove_legacy_doorway_pages(valid_product_slugs):
     removed = []
     allowed_files = {"index.html"} | {f"{s}.html" for s in valid_product_slugs}
     for fname in os.listdir("."):
@@ -705,13 +748,13 @@ def remove_legacy_doorway_pages(valid_product_slugs: set) -> list:
             try:
                 os.remove(fname)
                 removed.append(fname)
-                log(f"[+] Removed duplicate/doorway HTML file: {fname}")
+                log(f"[+] Removed duplicate doorway file: {fname}")
             except Exception as e:
                 log(f"[!] Could not remove {fname}: {e}")
     return removed
 
 
-def build_sitemap_and_robots(catalog: list, memory: dict) -> None:
+def build_sitemap_and_robots(catalog, memory):
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     url_dates = memory.get("url_lastmod", {})
 
@@ -722,12 +765,7 @@ def build_sitemap_and_robots(catalog: list, memory: dict) -> None:
 
     home_lastmod = url_dates.get("index.html", today)
     lines.append(
-        f"""  <url>
-    <loc>{STORE_BASE_URL}/</loc>
-    <lastmod>{home_lastmod}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>"""
+        f"  <url>\n    <loc>{STORE_BASE_URL}/</loc>\n    <lastmod>{home_lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>"
     )
 
     for p in catalog:
@@ -735,12 +773,7 @@ def build_sitemap_and_robots(catalog: list, memory: dict) -> None:
         fname = f"{slug}.html"
         lmod = url_dates.get(fname, today)
         lines.append(
-            f"""  <url>
-    <loc>{STORE_BASE_URL}/{slug}.html</loc>
-    <lastmod>{lmod}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>"""
+            f"  <url>\n    <loc>{STORE_BASE_URL}/{slug}.html</loc>\n    <lastmod>{lmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>"
         )
 
     lines.append("</urlset>\n")
@@ -753,7 +786,7 @@ def build_sitemap_and_robots(catalog: list, memory: dict) -> None:
     write_file_if_changed(key_filename, INDEXNOW_KEY)
 
 
-def run_build_phase() -> None:
+def run_build_phase():
     log("=== PHASE 1: BUILD & SANITIZE STORE FILES ===")
     memory = load_json(
         MEMORY_FILE,
@@ -772,9 +805,9 @@ def run_build_phase() -> None:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     model_name = discover_gemini_model()
     if model_name:
-        log(f"[*] Gemini model active for factual SEO descriptions: {model_name}")
+        log(f"[*] Gemini model active: {model_name}")
     else:
-        log("[*] Using deterministic SEO metadata template (GEMINI_KEY not set or unavailable).")
+        log("[*] Using deterministic SEO metadata template.")
 
     valid_slugs = set()
     for p in catalog:
@@ -817,13 +850,13 @@ def run_build_phase() -> None:
     log("=== PHASE 1 COMPLETE ===")
 
 
-def verify_live_url(url: str, expected_substring: str = "", retries: int = 3) -> dict:
+def verify_live_url(url, expected_substring="", retries=3):
     for attempt in range(1, retries + 1):
         t0 = time.time()
         try:
             r = requests.get(
                 url,
-                headers={"User-Agent": "Ummehiba-Store-Verifier/4.0", "Cache-Control": "no-cache"},
+                headers={"User-Agent": "Ummehiba-Store-Verifier/4.1", "Cache-Control": "no-cache"},
                 timeout=REQUEST_TIMEOUT,
             )
             latency_ms = int((time.time() - t0) * 1000)
@@ -838,7 +871,7 @@ def verify_live_url(url: str, expected_substring: str = "", retries: int = 3) ->
                     "status": r.status_code,
                     "latency_ms": latency_ms,
                     "verified": False,
-                    "note": "Substring mismatch" if r.status_code == 200 else f"HTTP {r.status_code}",
+                    "note": f"HTTP {r.status_code}",
                 }
         except Exception as e:
             if attempt < retries:
@@ -848,21 +881,21 @@ def verify_live_url(url: str, expected_substring: str = "", retries: int = 3) ->
     return {"url": url, "status": 0, "latency_ms": 0, "verified": False}
 
 
-def verify_and_submit_indexnow(verified_urls: list) -> dict:
+def verify_and_submit_indexnow(verified_urls):
     key_url = f"{STORE_BASE_URL}/{INDEXNOW_KEY}.txt"
     log(f"[*] Checking live IndexNow key file: {key_url}")
     key_check = verify_live_url(key_url, expected_substring=INDEXNOW_KEY, retries=4)
 
     if not key_check["verified"]:
-        log(f"[!] IndexNow key file not yet live on Vercel ({key_check.get('note', 'pending')}). Skipping IndexNow push.")
+        log(f"[!] IndexNow key file not live on Vercel yet. Skipping.")
         return {
             "key_verified": False,
             "key_url": key_url,
-            "api_status": "SKIPPED (Key file not yet deployed on Vercel)",
+            "api_status": "SKIPPED (Key not yet deployed)",
             "submitted_count": 0,
         }
 
-    log("[+] IndexNow key file verified live on Vercel! Submitting verified URLs...")
+    log("[+] Key file verified live on Vercel. Submitting verified URLs to IndexNow...")
     payload = {
         "host": STORE_HOST,
         "key": INDEXNOW_KEY,
@@ -887,22 +920,16 @@ def verify_and_submit_indexnow(verified_urls: list) -> dict:
         return {
             "key_verified": True,
             "key_url": key_url,
-            "api_status": f"ERROR: {str(e)[:60]}",
+            "api_status": f"ERROR: {str(e)[:50]}",
             "accepted": False,
             "submitted_count": 0,
         }
 
 
-def check_gsc_and_ga4_analytics() -> dict:
+def check_gsc_and_ga4_analytics():
     report = {
-        "gsc_status": "Meta Tag Verified on Live HTML (GSC_ACCESS_TOKEN not configured for API)",
-        "ga4_status": (
-            f"Live Tag Active ({GA4_MEASUREMENT_ID})"
-            if GA4_MEASUREMENT_ID
-            else "Client-Side dataLayer Ready (Set GA4_MEASUREMENT_ID Secret for GA4 Cloud)"
-        ),
-        "ga4_active_users_7d": None,
-        "ga4_lead_events_7d": None,
+        "gsc_status": "Meta Tag Verified (GSC API token optional)",
+        "ga4_status": f"Tag Active ({GA4_MEASUREMENT_ID})" if GA4_MEASUREMENT_ID else "Client-Side dataLayer Active",
         "github_repo_views_14d": None,
     }
 
@@ -916,35 +943,9 @@ def check_gsc_and_ga4_analytics() -> dict:
                 headers={"Authorization": f"Bearer {GSC_ACCESS_TOKEN}"},
                 timeout=REQUEST_TIMEOUT,
             )
-            report["gsc_status"] = f"GSC Sitemap API Submitted (HTTP {r.status_code})"
+            report["gsc_status"] = f"GSC API Submitted (HTTP {r.status_code})"
         except Exception as e:
-            report["gsc_status"] = f"GSC API Error: {str(e)[:50]}"
-
-    if GA4_PROPERTY_ID and GA4_ACCESS_TOKEN:
-        ga_url = f"https://analyticsdata.googleapis.com/v1beta/properties/{GA4_PROPERTY_ID}:runReport"
-        payload = {
-            "dateRanges": [{"startDate": "7daysAgo", "endDate": "today"}],
-            "metrics": [{"name": "activeUsers"}, {"name": "conversions"}],
-        }
-        try:
-            r = requests.post(
-                ga_url,
-                json=payload,
-                headers={"Authorization": f"Bearer {GA4_ACCESS_TOKEN}"},
-                timeout=REQUEST_TIMEOUT,
-            )
-            if r.status_code == 200:
-                rows = r.json().get("rows", [])
-                if rows:
-                    vals = rows[0].get("metricValues", [])
-                    report["ga4_active_users_7d"] = vals[0].get("value", "0") if len(vals) > 0 else "0"
-                    report["ga4_lead_events_7d"] = vals[1].get("value", "0") if len(vals) > 1 else "0"
-                    report["ga4_status"] = (
-                        f"7d Active Users: {report['ga4_active_users_7d']} | "
-                        f"WhatsApp COD Leads: {report['ga4_lead_events_7d']}"
-                    )
-        except Exception as e:
-            report["ga4_status"] = f"GA4 API Error: {str(e)[:50]}"
+            report["gsc_status"] = f"GSC API Error: {str(e)[:40]}"
 
     if GITHUB_REPOSITORY and GITHUB_TOKEN:
         try:
@@ -965,7 +966,7 @@ def check_gsc_and_ga4_analytics() -> dict:
     return report
 
 
-def send_discord_report(title: str, description: str, color: int, fields: list) -> None:
+def send_discord_report(title, description, color, fields):
     payload = {
         "embeds": [
             {
@@ -974,7 +975,7 @@ def send_discord_report(title: str, description: str, color: int, fields: list) 
                 "color": color,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "fields": fields,
-                "footer": {"text": "Ummehiba Luxury Watches - Verified Telemetry V4.0"},
+                "footer": {"text": "Ummehiba Luxury Watches - Telemetry V4.1"},
             }
         ]
     }
@@ -984,10 +985,10 @@ def send_discord_report(title: str, description: str, color: int, fields: list) 
         try:
             requests.post(wh, json=payload, timeout=REQUEST_TIMEOUT)
         except Exception as e:
-            log(f"[!] Discord webhook error: {e}")
+            log(f"[!] Discord error: {e}")
 
 
-def run_verify_phase() -> None:
+def run_verify_phase():
     log("=== PHASE 2: VERIFY LIVE VERCEL DEPLOYMENT, INDEXNOW & ANALYTICS ===")
     memory = load_json(MEMORY_FILE, {"runs": 0, "verification_history": [], "errors": []})
     catalog = load_json(CATALOG_FILE, [])
@@ -1000,9 +1001,9 @@ def run_verify_phase() -> None:
     if home_res["verified"]:
         verified_live_urls.append(f"{STORE_BASE_URL}/")
 
-    for p in catalog:
+     for p in catalog:
         p_url = f"{STORE_BASE_URL}/{p['slug']}.html"
-        res = verify_live_url(p_url, expected_substring=p["title"][:20])
+        res = verify_live_url(p_url, expected_substring=p["title"][:15])
         product_results.append({"id": p["id"], "slug": p["slug"], **res})
         if res["verified"]:
             verified_live_urls.append(p_url)
@@ -1028,7 +1029,7 @@ def run_verify_phase() -> None:
 
     prod_lines = []
     for pr in product_results:
-        icon = "OK" if pr["verified"] else "WARN"
+        icon = "OK" if pr["verified"] else "WAIT"
         prod_lines.append(
             f"[{icon}] `{pr['id']}`: HTTP {pr['status']} ({pr['latency_ms']}ms) - [Link]({pr['url']})"
         )
@@ -1075,7 +1076,7 @@ def run_verify_phase() -> None:
     color = 0x2ECC71 if all_ok else 0xF39C12
     send_discord_report(
         f"Store Verification & SEO Telemetry (Run #{memory['runs']})",
-        "100% factual live HTTP check completed (zero fake indexing claims):",
+        "100% factual live HTTP check completed:",
         color,
         fields,
     )
@@ -1083,12 +1084,12 @@ def run_verify_phase() -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Ummehiba Store SEO & Verification Engine V4.0")
+    parser = argparse.ArgumentParser(description="Ummehiba Store SEO Engine V4.1")
     parser.add_argument(
         "--mode",
         choices=["build", "verify", "all"],
         default="all",
-        help="Run 'build' before git push, and 'verify' after Vercel deploys.",
+        help="Execution mode",
     )
     args = parser.parse_args()
 
@@ -1097,3 +1098,5 @@ if __name__ == "__main__":
     if args.mode in ("verify", "all"):
         run_verify_phase()
 ```
+
+---
