@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Ummehiba Luxury Watches Pakistan - Autonomous Traffic, SEO & Verification Engine
-Version: 4.2 (Production Stable)
+Version: 4.3 (Fixed Product Watch Images)
 Domain: https://ummehiba-watches-pk.vercel.app
 WhatsApp: https://wa.me/923308466519
 """
@@ -13,6 +13,7 @@ import time
 import html
 import urllib.request
 import urllib.error
+import urllib.parse
 from datetime import datetime, timezone
 
 # ---------------------------------------------------------------------------
@@ -39,7 +40,7 @@ DEFAULT_CATALOG = [
         "stock": 18,
         "rating_value": "4.9",
         "review_count": "142",
-        "image_url": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80",
         "features": [
             "100% Genuine Automatic Mechanical Movement (No Battery Required)",
             "Luxury Transparent Skeleton Dial with Golden/Silver Gears",
@@ -64,7 +65,7 @@ DEFAULT_CATALOG = [
         "stock": 25,
         "rating_value": "4.8",
         "review_count": "98",
-        "image_url": "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=80",
         "features": [
             "Shimmering Starry Sky Glitter Dial that Shines in Light",
             "Unique Magnetic Mesh Strap - Fits Every Wrist Size Perfectly",
@@ -89,7 +90,7 @@ DEFAULT_CATALOG = [
         "stock": 14,
         "rating_value": "4.9",
         "review_count": "115",
-        "image_url": "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
         "features": [
             "Dual-Time Analog & Digital High-Contrast Backlit Display",
             "Working Chronograph Stopwatch, Alarm, Date & Day Calendar",
@@ -114,7 +115,7 @@ DEFAULT_CATALOG = [
         "stock": 10,
         "rating_value": "5.0",
         "review_count": "84",
-        "image_url": "https://images.unsplash.com/photo-1513094735237-8f2714d57c13?w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80",
         "features": [
             "Complete 2-Piece Set: 1 Gents Luxury Watch + 1 Ladies Matching Watch",
             "Ultra-Slim Classic Dial with Date Indicator Window",
@@ -139,7 +140,7 @@ DEFAULT_CATALOG = [
         "stock": 20,
         "rating_value": "4.8",
         "review_count": "106",
-        "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=800&q=80",
         "features": [
             "Ultra-Thin 7mm Case Profile for Pure Executive Comfort",
             "Full Matte Jet-Black PVD Scratch-Resistant Coating",
@@ -166,7 +167,6 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <meta name="google-site-verification" content="__GSC_META__">
     <link rel="canonical" href="__CANONICAL_URL__">
     
-    <!-- Open Graph -->
     <meta property="og:title" content="__STORE_TITLE__">
     <meta property="og:description" content="__STORE_DESC__">
     <meta property="og:url" content="__CANONICAL_URL__">
@@ -192,13 +192,11 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
         body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
         .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
         
-        /* Header */
         header { background: rgba(10, 10, 12, 0.95); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
         .nav-inner { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
         .brand { font-size: 1.4rem; font-weight: 700; color: var(--gold); text-decoration: none; letter-spacing: 1px; }
         .trust-badge { background: #1c1c24; border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; color: var(--gold-light); }
         
-        /* Hero */
         .hero { padding: 60px 0 40px; text-align: center; }
         .hero h1 { font-size: 2.5rem; color: #fff; margin-bottom: 15px; }
         .hero h1 span { color: var(--gold); }
@@ -206,7 +204,6 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
         .usp-bar { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
         .usp-item { background: var(--card-bg); border: 1px solid var(--border); padding: 10px 20px; border-radius: 8px; font-size: 0.9rem; }
         
-        /* Product Grid */
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; margin-bottom: 80px; }
         .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: transform 0.2s, border-color 0.2s; display: flex; flex-direction: column; }
         .card:hover { transform: translateY(-4px); border-color: var(--gold); }
@@ -226,7 +223,6 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
         .btn-order { background: var(--green); color: #fff; }
         .btn-order:hover { background: #1ebc59; }
         
-        /* Footer */
         footer { border-top: 1px solid var(--border); padding: 50px 0 30px; background: #070709; color: var(--text-muted); font-size: 0.9rem; }
         .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; margin-bottom: 40px; }
         .footer-brand { color: var(--gold); font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
@@ -296,7 +292,6 @@ PRODUCT_PAGE_TEMPLATE = """<!DOCTYPE html>
     <meta name="google-site-verification" content="__GSC_META__">
     <link rel="canonical" href="__PRODUCT_CANONICAL__">
     
-    <!-- Open Graph -->
     <meta property="og:title" content="__PRODUCT_NAME__ - Cash on Delivery">
     <meta property="og:description" content="__PRODUCT_META_DESC__">
     <meta property="og:url" content="__PRODUCT_CANONICAL__">
@@ -410,7 +405,6 @@ PRODUCT_PAGE_TEMPLATE = """<!DOCTYPE html>
 # CORE FUNCTIONS
 # ---------------------------------------------------------------------------
 def load_catalog():
-    """Load products from catalog.json or fallback to DEFAULT_CATALOG."""
     catalog_path = "catalog.json"
     if os.path.exists(catalog_path):
         try:
@@ -421,13 +415,11 @@ def load_catalog():
         except Exception as e:
             print(f"Warning: Failed to parse catalog.json: {e}. Using default.")
     
-    # Save default if not present
     with open(catalog_path, "w", encoding="utf-8") as f:
         json.dump(DEFAULT_CATALOG, f, indent=2)
     return DEFAULT_CATALOG
 
 def build_schema_org(product, canonical_url):
-    """Build factual Product Schema JSON without fake reviews."""
     schema = {
         "@context": "https://schema.org/",
         "@type": "Product",
@@ -456,7 +448,6 @@ def build_schema_org(product, canonical_url):
     return json.dumps(schema, indent=2)
 
 def build_organization_schema():
-    """Build Organization Schema for Homepage."""
     schema = {
         "@context": "https://schema.org",
         "@type": "OnlineStore",
@@ -474,33 +465,28 @@ def build_organization_schema():
     return json.dumps(schema, indent=2)
 
 def generate_whatsapp_link(product_name, product_price, sku, phone=WHATSAPP_DEFAULT):
-    """Generate WhatsApp direct order link."""
     msg = f"Assalam o Alaikum! Mujhe ye watch Cash on Delivery par order karni hai:\n\n*Product:* {product_name}\n*SKU:* {sku}\n*Price:* Rs. {product_price:,}\n\nDelivery Details:\nName:\nPhone:\nComplete Address:\nCity:"
-    encoded = urllib.parse.quote(msg) if hasattr(urllib, 'parse') else urllib.request.quote(msg)
+    encoded = urllib.parse.quote(msg)
     return f"https://wa.me/{phone}?text={encoded}"
 
 # ---------------------------------------------------------------------------
 # PHASE 1: BUILD ENGINE
 # ---------------------------------------------------------------------------
 def run_build_phase():
-    """Builds index.html, all standalone product HTML files, sitemap.xml, robots.txt, and IndexNow key."""
     print("\n--- [PHASE 1: BUILD & LOCAL SEO GENERATION] ---")
     catalog = load_catalog()
     current_year = str(datetime.now(timezone.utc).year)
     
-    # 1. Generate IndexNow Key File
     key_filename = f"{INDEXNOW_KEY}.txt"
     with open(key_filename, "w", encoding="utf-8") as f:
         f.write(INDEXNOW_KEY)
     print(f"Generated IndexNow Key file: {key_filename}")
 
-    # 2. Generate robots.txt
     robots_content = f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n"
     with open("robots.txt", "w", encoding="utf-8") as f:
         f.write(robots_content)
     print("Generated robots.txt")
 
-    # 3. Build Product Pages & Cards
     cards_html = []
     sitemap_urls = [f"{BASE_URL}/"]
 
@@ -514,7 +500,6 @@ def run_build_phase():
         features_li = "".join([f"<li>{html.escape(f)}</li>" for f in p["features"]])
         schema_json = build_schema_org(p, prod_canonical)
 
-        # Build Individual Product HTML
         p_html = PRODUCT_PAGE_TEMPLATE
         p_html = p_html.replace("__PRODUCT_NAME__", html.escape(p["name"]))
         p_html = p_html.replace("__PRODUCT_META_DESC__", html.escape(p["description"]))
@@ -535,7 +520,6 @@ def run_build_phase():
             f.write(p_html)
         print(f"Generated Product Page: {prod_filename}")
 
-        # Build Card for Homepage
         card = f"""
         <div class="card">
             <img src="{p['image_url']}" alt="{html.escape(p['name'])}" class="card-img" loading="lazy">
@@ -558,7 +542,6 @@ def run_build_phase():
         """
         cards_html.append(card)
 
-    # 4. Build index.html
     idx_html = INDEX_TEMPLATE
     idx_html = idx_html.replace("__STORE_TITLE__", "Ummehiba Luxury Watches Pakistan | Official Store")
     idx_html = idx_html.replace("__STORE_DESC__", "Buy premium automatic, chronograph and quartz luxury watches in Pakistan with Cash on Delivery, open parcel check, and 2-4 days express delivery.")
@@ -573,7 +556,6 @@ def run_build_phase():
         f.write(idx_html)
     print("Generated index.html")
 
-    # 5. Build sitemap.xml
     today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     sitemap_items = []
     for u in sitemap_urls:
@@ -594,7 +576,6 @@ def run_build_phase():
         f.write(sitemap_xml)
     print("Generated sitemap.xml")
 
-    # 6. Save build state in memory
     memory = {
         "last_build_utc": datetime.now(timezone.utc).isoformat(),
         "total_products": len(catalog),
@@ -609,7 +590,6 @@ def run_build_phase():
 # PHASE 2: VERIFICATION & DISCORD TELEMETRY
 # ---------------------------------------------------------------------------
 def send_discord_notification(webhook_url, title, description, color=0xd4af37, fields=None):
-    """Sends clean, structured JSON payload to Discord webhook."""
     if not webhook_url or not webhook_url.startswith("http"):
         print("Discord Webhook not configured. Skipping.")
         return
@@ -621,7 +601,7 @@ def send_discord_notification(webhook_url, title, description, color=0xd4af37, f
             "color": color,
             "fields": fields or [],
             "footer": {
-                "text": "Ummehiba Store Engine v4.2 • Autonomous Telemetry"
+                "text": "Ummehiba Store Engine v4.3 • Autonomous Telemetry"
             },
             "timestamp": datetime.now(timezone.utc).isoformat()
         }]
@@ -631,7 +611,7 @@ def send_discord_notification(webhook_url, title, description, color=0xd4af37, f
         req = urllib.request.Request(
             webhook_url,
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "Ummehiba-Store-Engine/4.2"}
+            headers={"Content-Type": "application/json", "User-Agent": "Ummehiba-Store-Engine/4.3"}
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             print(f"Discord Telemetry Sent (Status: {resp.status})")
@@ -639,18 +619,16 @@ def send_discord_notification(webhook_url, title, description, color=0xd4af37, f
         print(f"Discord Notification Warning: {e}")
 
 def run_verification_phase():
-    """Verifies live deployment on Vercel, tests IndexNow key, and notifies Discord."""
     print("\n--- [PHASE 2: LIVE DEPLOYMENT & INDEXNOW VERIFICATION] ---")
     catalog = load_catalog()
     urls_to_test = [f"{BASE_URL}/"] + [f"{BASE_URL}/{p['slug']}.html" for p in catalog]
     
     verified_results = []
     
-    # 1. Test Live HTTP Status of each page
     for url in urls_to_test:
         t0 = time.time()
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Ummehiba-Live-Verifier/4.2"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Ummehiba-Live-Verifier/4.3"})
             with urllib.request.urlopen(req, timeout=12) as resp:
                 elapsed_ms = int((time.time() - t0) * 1000)
                 verified_results.append({
@@ -667,10 +645,9 @@ def run_verification_phase():
             })
             print(f"[CHECK FAILED] {url} -> {e}")
 
-    # 2. Verify IndexNow Key is live
     key_verified = False
     try:
-        req = urllib.request.Request(INDEXNOW_KEY_LOCATION, headers={"User-Agent": "Ummehiba-Key-Verifier/4.2"})
+        req = urllib.request.Request(INDEXNOW_KEY_LOCATION, headers={"User-Agent": "Ummehiba-Key-Verifier/4.3"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             content = resp.read().decode("utf-8").strip()
             if resp.status == 200 and content == INDEXNOW_KEY:
@@ -679,7 +656,6 @@ def run_verification_phase():
     except Exception as e:
         print(f"[INDEXNOW KEY CHECK WARNING] {e}")
 
-    # 3. Submit to IndexNow API if key is valid
     indexnow_status = "Skipped"
     if key_verified:
         payload = {
@@ -706,7 +682,6 @@ def run_verification_phase():
     else:
         indexnow_status = "Pending Vercel Propagation"
 
-    # 4. Telemetry to Discord
     webhook_url = os.environ.get("DISCORD_WEBHOOK") or os.environ.get("DEALS_LOCK_WEBHOOK")
     
     live_count = sum(1 for r in verified_results if r["status"] == 200)
