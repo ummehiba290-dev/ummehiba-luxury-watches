@@ -65,4 +65,4 @@ jobs:
         if: failure()
         run: |
           python -c 'import os, requests; wh=os.getenv("DISCORD_WEBHOOK") or os.getenv("DEALS_LOCK_WEBHOOK"); requests.post(wh, json={"content":"STORE SEO WORKFLOW FAILED! Check GitHub Actions logs."}, timeout=10) if wh else None'
-``` 
+```
