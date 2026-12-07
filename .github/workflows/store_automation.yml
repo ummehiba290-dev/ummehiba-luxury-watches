@@ -47,7 +47,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Auto-Deploy: Verified Watches & SEO sync [skip ci]"
+            git commit -m "Auto-Deploy: 100% Verified Watches & SEO sync [skip ci]"
             git push origin main
           fi
 
@@ -57,6 +57,6 @@ jobs:
           WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
           GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE || 'RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo' }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || 'ummehiba8f3a9c2e2025verified' }}
-          DISCORD_BOSS_WEBHOOK: ${{ secrets.DISCORD_BOSS_WEBHOOK || secrets.DEALS_LOCK_WEBHOOK || secrets.DISCORD_WEBHOOK }}
+          DISCORD_BOSS_WEBHOOK: ${{ secrets.DISCORD_BOSS_WEBHOOK || secrets.DEAL_LOCK_WEBHOOK || secrets.DEALS_LOCK_WEBHOOK || secrets.DISCORD_WEBHOOK }}
         run: |
           python traffic_engine.py --mode verify
