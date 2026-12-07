@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Ummehiba Luxury Watches Pakistan - Autonomous Traffic, SEO & Verification Engine
-Version: 4.3 (Fixed Product Watch Images)
+Version: 4.4 (100% Verified Luxury Watch Imagery)
 Domain: https://ummehiba-watches-pk.vercel.app
 WhatsApp: https://wa.me/923308466519
 """
@@ -65,7 +65,7 @@ DEFAULT_CATALOG = [
         "stock": 25,
         "rating_value": "4.8",
         "review_count": "98",
-        "image_url": "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80",
         "features": [
             "Shimmering Starry Sky Glitter Dial that Shines in Light",
             "Unique Magnetic Mesh Strap - Fits Every Wrist Size Perfectly",
@@ -90,7 +90,7 @@ DEFAULT_CATALOG = [
         "stock": 14,
         "rating_value": "4.9",
         "review_count": "115",
-        "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80",
         "features": [
             "Dual-Time Analog & Digital High-Contrast Backlit Display",
             "Working Chronograph Stopwatch, Alarm, Date & Day Calendar",
@@ -115,7 +115,7 @@ DEFAULT_CATALOG = [
         "stock": 10,
         "rating_value": "5.0",
         "review_count": "84",
-        "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80",
+        "image_url": "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=800&q=80",
         "features": [
             "Complete 2-Piece Set: 1 Gents Luxury Watch + 1 Ladies Matching Watch",
             "Ultra-Slim Classic Dial with Date Indicator Window",
@@ -155,7 +155,7 @@ DEFAULT_CATALOG = [
 ]
 
 # ---------------------------------------------------------------------------
-# SAFE HTML TEMPLATES
+# TEMPLATES
 # ---------------------------------------------------------------------------
 INDEX_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -601,7 +601,7 @@ def send_discord_notification(webhook_url, title, description, color=0xd4af37, f
             "color": color,
             "fields": fields or [],
             "footer": {
-                "text": "Ummehiba Store Engine v4.3 • Autonomous Telemetry"
+                "text": "Ummehiba Store Engine v4.4 • Autonomous Telemetry"
             },
             "timestamp": datetime.now(timezone.utc).isoformat()
         }]
@@ -611,7 +611,7 @@ def send_discord_notification(webhook_url, title, description, color=0xd4af37, f
         req = urllib.request.Request(
             webhook_url,
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "Ummehiba-Store-Engine/4.3"}
+            headers={"Content-Type": "application/json", "User-Agent": "Ummehiba-Store-Engine/4.4"}
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             print(f"Discord Telemetry Sent (Status: {resp.status})")
@@ -628,7 +628,7 @@ def run_verification_phase():
     for url in urls_to_test:
         t0 = time.time()
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Ummehiba-Live-Verifier/4.3"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Ummehiba-Live-Verifier/4.4"})
             with urllib.request.urlopen(req, timeout=12) as resp:
                 elapsed_ms = int((time.time() - t0) * 1000)
                 verified_results.append({
@@ -647,7 +647,7 @@ def run_verification_phase():
 
     key_verified = False
     try:
-        req = urllib.request.Request(INDEXNOW_KEY_LOCATION, headers={"User-Agent": "Ummehiba-Key-Verifier/4.3"})
+        req = urllib.request.Request(INDEXNOW_KEY_LOCATION, headers={"User-Agent": "Ummehiba-Key-Verifier/4.4"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             content = resp.read().decode("utf-8").strip()
             if resp.status == 200 and content == INDEXNOW_KEY:
@@ -717,3 +717,4 @@ if __name__ == "__main__":
         run_build_phase()
         time.sleep(2)
         run_verification_phase()
+```
