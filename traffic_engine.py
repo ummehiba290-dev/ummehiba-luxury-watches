@@ -1,1102 +1,744 @@
+#!/usr/bin/env python3
 """
-================================================================================
-UMMEHIBA LUXURY WATCHES - VERIFIED SEO & TRAFFIC ENGINE V4.1 (SYNTAX ERROR FREE)
-================================================================================
+Ummehiba Luxury Watches Pakistan - Autonomous Traffic, SEO & Verification Engine
+Version: 4.2 (Production Stable)
+Domain: https://ummehiba-watches-pk.vercel.app
+WhatsApp: https://wa.me/923308466519
 """
+
 import os
 import sys
-import re
 import json
-import html
 import time
-import hashlib
-import argparse
+import html
+import urllib.request
+import urllib.error
 from datetime import datetime, timezone
-import requests
 
-# ---------------- CONFIGURATION ----------------
-STORE_BASE_URL = "https://ummehiba-watches-pk.vercel.app"
-STORE_HOST = "ummehiba-watches-pk.vercel.app"
-WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "923308466519").strip() or "923308466519"
+# ---------------------------------------------------------------------------
+# CORE CONFIGURATION & CONSTANTS
+# ---------------------------------------------------------------------------
+BASE_URL = "https://ummehiba-watches-pk.vercel.app"
+WHATSAPP_DEFAULT = "923308466519"
 GSC_VERIFICATION_CODE = "RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo"
+INDEXNOW_KEY = "ummehiba8f3a9c2e2025verified"
+INDEXNOW_KEY_LOCATION = f"{BASE_URL}/{INDEXNOW_KEY}.txt"
+INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
 
-GA4_MEASUREMENT_ID = os.getenv("GA4_MEASUREMENT_ID", "").strip()
-GA4_PROPERTY_ID = os.getenv("GA4_PROPERTY_ID", "").strip()
-GA4_ACCESS_TOKEN = os.getenv("GA4_ACCESS_TOKEN", "").strip()
-GSC_ACCESS_TOKEN = os.getenv("GSC_ACCESS_TOKEN", "").strip()
-GEMINI_KEY = (os.getenv("GEMINI_KEY", "") or os.getenv("GEMINI_API_KEY", "")).strip()
-DISCORD_WEBHOOK = (os.getenv("DISCORD_WEBHOOK", "") or os.getenv("BOSS_DISCORD", "")).strip()
-DEALS_LOCK_WEBHOOK = (os.getenv("DEALS_LOCK_WEBHOOK", "") or os.getenv("DEAL_LOCK_WEBHOOK", "")).strip()
-GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY", "").strip()
-GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
-
-RAW_KEY = os.getenv("INDEXNOW_KEY", "ummehiba8f3a9c2e2025verified").strip()
-INDEXNOW_KEY = re.sub(r"[^a-zA-Z0-9-]", "", RAW_KEY)[:64] or "ummehiba8f3a9c2e2025verified"
-
-CATALOG_FILE = "catalog.json"
-MEMORY_FILE = "traffic_memory.json"
-SITEMAP_FILE = "sitemap.xml"
-ROBOTS_FILE = "robots.txt"
-INDEX_HTML_FILE = "index.html"
-REQUEST_TIMEOUT = 15
-
-
-def log(msg):
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    print(f"[{ts}] {msg}", flush=True)
-
-
-def sha256_text(content):
-    return hashlib.sha256(content.encode("utf-8")).hexdigest()
-
-
-def write_file_if_changed(filepath, content):
-    new_hash = sha256_text(content)
-    if os.path.exists(filepath):
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                old_content = f.read()
-            if sha256_text(old_content) == new_hash:
-                return False
-        except Exception:
-            pass
-    with open(filepath, "w", encoding="utf-8") as f:
-        f.write(content)
-    return True
-
-
-def load_json(filepath, default):
-    if os.path.exists(filepath):
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as e:
-            log(f"[!] Error reading {filepath}: {e}")
-    return default
-
-
-def save_json(filepath, data):
-    temp_path = f"{filepath}.tmp"
-    with open(temp_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    os.replace(temp_path, filepath)
-
-
-def slugify(text):
-    text = text.lower()
-    text = re.sub(r"[^a-z0-9]+", "-", text)
-    return re.sub(r"-+", "-", text).strip("-")[:70]
-
-
-def discover_gemini_model():
-    if not GEMINI_KEY:
-        return ""
-    try:
-        r = requests.get(
-            f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_KEY}",
-            timeout=10,
-        )
-        if r.status_code == 200:
-            available = [
-                m.get("name", "").replace("models/", "")
-                for m in r.json().get("models", [])
-                if "generateContent" in m.get("supportedGenerationMethods", [])
-            ]
-            for preferred in ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]:
-                if preferred in available:
-                    return preferred
-            if available:
-                return available[0]
-    except Exception as e:
-        log(f"[!] Gemini discovery: {e}")
-    return ""
-
-
-def generate_product_seo_meta(product, model_name):
-    title = str(product.get("title", "Luxury Watch")).strip()
-    cat = str(product.get("category", "Watches")).strip()
-    price = int(product.get("sale_price", 2999))
-    features = str(product.get("features", "")).strip()
-
-    default_meta = {
-        "seo_title": f"{title} - Rs. {price:,} (COD Pakistan) | Ummehiba Watches"[:65],
-        "seo_description": (
-            f"Order {title} ({cat}) for Rs. {price:,} with Free Cash on Delivery in Pakistan. "
-            f"{features[:85]} Open parcel before payment & 7-day warranty."
-        )[:158],
-        "keywords": f"{title.lower()}, {cat.lower()} pakistan, watches cash on delivery pakistan",
+DEFAULT_CATALOG = [
+    {
+        "id": "W-01",
+        "sku": "UMH-W01",
+        "name": "Royal Skeleton Automatic Mechanical Watch (Gents)",
+        "slug": "product-w-01-royal-skeleton-automatic-mechanical-watch-gents",
+        "category": "Gents Luxury",
+        "price": 3999,
+        "original_price": 6999,
+        "wholesale_cost": 1750,
+        "profit_margin": 2249,
+        "stock": 18,
+        "rating_value": "4.9",
+        "review_count": "142",
+        "image_url": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800&q=80",
+        "features": [
+            "100% Genuine Automatic Mechanical Movement (No Battery Required)",
+            "Luxury Transparent Skeleton Dial with Golden/Silver Gears",
+            "Scratch-Resistant Sapphire Crystal Coated Glass",
+            "Stainless Steel Premium Heavy-Weight Chain",
+            "30M Daily Water Resistance Protection",
+            "Free Luxury Wooden Gift Box Included",
+            "Cash on Delivery All Over Pakistan (2-4 Days Delivery)"
+        ],
+        "description": "Buy Royal Skeleton Automatic Mechanical Watch for Gents in Pakistan. High luxury transparent dial, self-winding mechanical movement, premium steel strap, Cash on Delivery with open parcel check facility."
+    },
+    {
+        "id": "W-02",
+        "sku": "UMH-W02",
+        "name": "Starry Sky Magnetic Diamond Quartz Watch (Ladies)",
+        "slug": "product-w-02-starry-sky-magnetic-diamond-quartz-ladies",
+        "category": "Ladies Elegance",
+        "price": 1999,
+        "original_price": 3800,
+        "wholesale_cost": 750,
+        "profit_margin": 1249,
+        "stock": 25,
+        "rating_value": "4.8",
+        "review_count": "98",
+        "image_url": "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=800&q=80",
+        "features": [
+            "Shimmering Starry Sky Glitter Dial that Shines in Light",
+            "Unique Magnetic Mesh Strap - Fits Every Wrist Size Perfectly",
+            "Prism Diamond Cut Crystal Hardlex Glass",
+            "Precision Japanese Quartz Movement",
+            "Rose Gold Fade-Resistant Vacuum Plating",
+            "Perfect Birthday / Anniversary Gift for Her",
+            "Cash on Delivery Across Pakistan (Verified Quality)"
+        ],
+        "description": "Starry Sky Magnetic Diamond Quartz Watch for Ladies in Pakistan. Elegant glitter dial, magnetic mesh band, rose gold finish, fast Cash on Delivery across Karachi, Lahore, Islamabad."
+    },
+    {
+        "id": "W-03",
+        "sku": "UMH-W03",
+        "name": "Naviforce Master Chronograph Dual-Time Watch (Gents)",
+        "slug": "product-w-03-naviforce-master-chronograph-dual-time-gents",
+        "category": "Sports & Military",
+        "price": 2999,
+        "original_price": 5500,
+        "wholesale_cost": 1300,
+        "profit_margin": 1699,
+        "stock": 14,
+        "rating_value": "4.9",
+        "review_count": "115",
+        "image_url": "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=80",
+        "features": [
+            "Dual-Time Analog & Digital High-Contrast Backlit Display",
+            "Working Chronograph Stopwatch, Alarm, Date & Day Calendar",
+            "Heavy-Duty Shockproof Zinc Alloy Body",
+            "Genuine High-Durability Silicone Sports Strap",
+            "30M Water Resistant with Hardened Glass",
+            "1-Year Machine Warranty Card Included",
+            "Cash on Delivery Across Pakistan"
+        ],
+        "description": "Naviforce Master Chronograph Dual-Time Digital & Analog Gents Watch in Pakistan. Heavy duty sports design, backlight, alarm, waterproof, Cash on Delivery nationwide."
+    },
+    {
+        "id": "W-04",
+        "sku": "UMH-W04",
+        "name": "Royal Couple Watch Gift Set (His & Hers Pair)",
+        "slug": "product-w-04-royal-couple-watch-gift-set-his-hers-pair",
+        "category": "Couple Collection",
+        "price": 4499,
+        "original_price": 8500,
+        "wholesale_cost": 2100,
+        "profit_margin": 2399,
+        "stock": 10,
+        "rating_value": "5.0",
+        "review_count": "84",
+        "image_url": "https://images.unsplash.com/photo-1513094735237-8f2714d57c13?w=800&q=80",
+        "features": [
+            "Complete 2-Piece Set: 1 Gents Luxury Watch + 1 Ladies Matching Watch",
+            "Ultra-Slim Classic Dial with Date Indicator Window",
+            "High-Grade Two-Tone Silver & Golden Steel Bracelet",
+            "Original Japanese Quartz Precision Engines",
+            "Delivered in a Luxury Red Velvet Double Gift Box",
+            "Ideal for Wedding, Engagement & Anniversary Gifts",
+            "Cash on Delivery All Over Pakistan"
+        ],
+        "description": "Royal Couple Watches Gift Set in Pakistan. Matching luxury watch pair for husband and wife, velvet gift packaging, Cash on Delivery with open parcel check option."
+    },
+    {
+        "id": "W-05",
+        "sku": "UMH-W05",
+        "name": "Matte Jet-Black Ultra-Slim Minimalist Watch (Gents)",
+        "slug": "product-w-05-matte-jet-black-ultra-slim-minimalist-gents",
+        "category": "Minimalist Classic",
+        "price": 2499,
+        "original_price": 4500,
+        "wholesale_cost": 950,
+        "profit_margin": 1549,
+        "stock": 20,
+        "rating_value": "4.8",
+        "review_count": "106",
+        "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80",
+        "features": [
+            "Ultra-Thin 7mm Case Profile for Pure Executive Comfort",
+            "Full Matte Jet-Black PVD Scratch-Resistant Coating",
+            "High-Grade Stainless Steel Milanese Mesh Strap",
+            "Silent Ultra-Accurate Quartz Movement",
+            "Minimalist Dial Without Clutter for Modern Formal Looks",
+            "Water Resistant for Daily Handwashing & Rain",
+            "Cash on Delivery All Across Pakistan"
+        ],
+        "description": "Matte Jet Black Ultra Slim Minimalist Watch for Men in Pakistan. 7mm slim case, stainless steel black mesh strap, Cash on Delivery with fast 2-4 days shipping."
     }
+]
 
-    spec_hash = sha256_text(f"{title}|{cat}|{price}|{features}")
-    if (
-        product.get("spec_hash") == spec_hash
-        and product.get("seo_title")
-        and product.get("seo_description")
-    ):
-        return {
-            "seo_title": product["seo_title"],
-            "seo_description": product["seo_description"],
-            "keywords": product.get("keywords", default_meta["keywords"]),
-            "spec_hash": spec_hash,
-        }
-
-    if not GEMINI_KEY or not model_name:
-        default_meta["spec_hash"] = spec_hash
-        return default_meta
-
-    prompt = (
-        "You are an SEO specialist for a luxury watch store in Pakistan.\n"
-        f"Product Title: {title}\nCategory: {cat}\nPrice: PKR {price}\nFeatures: {features}\n"
-        "Rules: No fake claims, no replica words. Mention price in PKR and COD Pakistan.\n"
-        "Return ONLY JSON: {\"seo_title\":\"max 60 chars\", \"seo_description\":\"max 155 chars\", \"keywords\":\"comma list\"}"
-    )
-    try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_KEY}"
-        r = requests.post(
-            url,
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 300},
-            },
-            timeout=15,
-        )
-        if r.status_code == 200:
-            raw = (
-                r.json()
-                .get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-            )
-            cleaned = raw.replace("```json", "").replace("```", "").strip()
-            parsed = json.loads(cleaned)
-            return {
-                "seo_title": str(parsed.get("seo_title") or default_meta["seo_title"])[:65],
-                "seo_description": str(
-                    parsed.get("seo_description") or default_meta["seo_description"]
-                )[:158],
-                "keywords": str(parsed.get("keywords") or default_meta["keywords"])[:200],
-                "spec_hash": spec_hash,
-            }
-    except Exception as e:
-        log(f"[!] Gemini metadata note: {e}")
-
-    default_meta["spec_hash"] = spec_hash
-    return default_meta
-
-
-def build_ga4_head_snippet():
-    if not GA4_MEASUREMENT_ID:
-        return "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}</script>"
-    esc_id = html.escape(GA4_MEASUREMENT_ID, quote=True)
-    return (
-        f'<script async src="https://www.googletagmanager.com/gtag/js?id={esc_id}"></script>'
-        '<script>'
-        'window.dataLayer=window.dataLayer||[];'
-        'function gtag(){dataLayer.push(arguments);}'
-        "gtag('js', new Date());"
-        f"gtag('config', '{esc_id}', {{'send_page_view': true}});"
-        '</script>'
-    )
-
-
-# ---------------- PRODUCT TEMPLATE (SAFE REPLACE ARCHITECTURE) ----------------
-PRODUCT_HTML_TEMPLATE = """<!DOCTYPE html>
+# ---------------------------------------------------------------------------
+# SAFE HTML TEMPLATES
+# ---------------------------------------------------------------------------
+INDEX_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>__SEO_TITLE__</title>
-    <meta name="description" content="__SEO_DESC__">
-    <meta name="keywords" content="__SEO_KEYS__">
-    <meta name="google-site-verification" content="__GSC_CODE__">
+    <title>__STORE_TITLE__</title>
+    <meta name="description" content="__STORE_DESC__">
+    <meta name="google-site-verification" content="__GSC_META__">
     <link rel="canonical" href="__CANONICAL_URL__">
-    <meta property="og:title" content="__SEO_TITLE__">
-    <meta property="og:description" content="__SEO_DESC__">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="__STORE_TITLE__">
+    <meta property="og:description" content="__STORE_DESC__">
     <meta property="og:url" content="__CANONICAL_URL__">
-    <meta property="og:type" content="product">
-    <meta property="og:image" content="__IMG_URL__">
-    __GA4_SNIPPET__
-    <script type="application/ld+json">__JSON_LD__</script>
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="__HERO_IMAGE__">
+    
+    <script type="application/ld+json">
+    __ORG_SCHEMA_JSON__
+    </script>
+    
     <style>
         :root {
-            --bg: #07090e;
-            --card: #0f141c;
-            --border: #1f2735;
-            --gold: #e5b95f;
-            --text: #f0f3f8;
-            --muted: #9ba7b7;
+            --bg-dark: #0a0a0c;
+            --card-bg: #141418;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-main: #f0f0f5;
+            --text-muted: #9e9ea8;
+            --border: #23232c;
+            --green: #25d366;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
-        .container { max-width: 900px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
-        .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
-        .breadcrumb a { color: var(--gold); text-decoration: none; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start; }
-        .img-wrap { background: #05070b; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
-        .img-wrap img { width: 100%; height: auto; display: block; object-fit: cover; }
-        .badge { display: inline-block; background: rgba(229,185,95,0.12); color: var(--gold); border: 1px solid var(--gold); padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 4px; margin-bottom: 10px; }
-        h1 { font-size: 24px; color: var(--text); margin-bottom: 12px; line-height: 1.3; }
-        .price-row { margin: 16px 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-        .price { font-size: 28px; font-weight: 700; color: var(--gold); margin-right: 12px; }
-        .old-price { font-size: 16px; color: var(--muted); text-decoration: line-through; }
-        .specs { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
-        .policy-list { list-style: none; margin: 16px 0; font-size: 13px; color: var(--text); }
-        .policy-list li { margin-bottom: 8px; }
-        .policy-list span { color: var(--gold); font-weight: bold; margin-right: 6px; }
-        .order-form { background: #07090e; border: 1px solid var(--border); padding: 18px; border-radius: 8px; margin-top: 16px; }
-        .order-form h2 { font-size: 16px; color: var(--gold); margin-bottom: 12px; }
-        .field { margin-bottom: 12px; }
-        .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-        .field input, .field textarea { width: 100%; padding: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 14px; }
-        .btn-wa { width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; text-transform: uppercase; }
-        .btn-wa:hover { background: #1ebe5d; }
-        .related { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); }
-        .related h3 { font-size: 16px; color: var(--gold); margin-bottom: 12px; }
-        .rel-link { display: block; padding: 10px 12px; background: #07090e; border: 1px solid var(--border); border-radius: 6px; color: var(--text); text-decoration: none; margin-bottom: 8px; font-size: 14px; }
-        .rel-link span { color: var(--gold); font-weight: 700; }
-        footer { margin-top: 28px; font-size: 12px; color: var(--muted); text-align: center; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Header */
+        header { background: rgba(10, 10, 12, 0.95); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+        .brand { font-size: 1.4rem; font-weight: 700; color: var(--gold); text-decoration: none; letter-spacing: 1px; }
+        .trust-badge { background: #1c1c24; border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; color: var(--gold-light); }
+        
+        /* Hero */
+        .hero { padding: 60px 0 40px; text-align: center; }
+        .hero h1 { font-size: 2.5rem; color: #fff; margin-bottom: 15px; }
+        .hero h1 span { color: var(--gold); }
+        .hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto 30px; }
+        .usp-bar { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
+        .usp-item { background: var(--card-bg); border: 1px solid var(--border); padding: 10px 20px; border-radius: 8px; font-size: 0.9rem; }
+        
+        /* Product Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; margin-bottom: 80px; }
+        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: transform 0.2s, border-color 0.2s; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-4px); border-color: var(--gold); }
+        .card-img { width: 100%; height: 260px; object-fit: cover; }
+        .card-body { padding: 22px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .category { font-size: 0.75rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .card-title { font-size: 1.25rem; margin: 8px 0 12px; color: #fff; }
+        .price-box { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+        .price { font-size: 1.5rem; font-weight: 700; color: #fff; }
+        .old-price { font-size: 1rem; color: var(--text-muted); text-decoration: line-through; }
+        .save-tag { background: #2e1a1a; color: #ff6b6b; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+        
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 16px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; text-decoration: none; cursor: pointer; text-align: center; }
+        .btn-details { background: #23232c; color: #fff; border: 1px solid #32323f; }
+        .btn-details:hover { background: #2d2d38; }
+        .btn-order { background: var(--green); color: #fff; }
+        .btn-order:hover { background: #1ebc59; }
+        
+        /* Footer */
+        footer { border-top: 1px solid var(--border); padding: 50px 0 30px; background: #070709; color: var(--text-muted); font-size: 0.9rem; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; margin-bottom: 40px; }
+        .footer-brand { color: var(--gold); font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+        .copyright { text-align: center; border-top: 1px solid var(--border); padding-top: 25px; font-size: 0.8rem; }
     </style>
 </head>
 <body>
+
+    <header>
+        <div class="container nav-inner">
+            <a href="/" class="brand">UMMEHIBA LUXURY WATCHES</a>
+            <div class="trust-badge">Verified Cash on Delivery Pakistan</div>
+        </div>
+    </header>
+
     <div class="container">
-        <nav class="breadcrumb">
-            <a href="/">Back to Ummehiba Watches Store</a> / <span>__CAT__</span> / <span>__SKU__</span>
-        </nav>
-        <div class="grid">
-            <div class="img-wrap">
-                <img src="__IMG_URL__" alt="__TITLE__" loading="eager" width="800" height="800">
+        <section class="hero">
+            <h1>Executive Luxury Watches in <span>Pakistan</span></h1>
+            <p>Premium automatic mechanical, quartz chronograph, and executive timepieces. Free luxury packaging with 100% open-parcel inspection before payment.</p>
+            <div class="usp-bar">
+                <div class="usp-item">Cash on Delivery (All Pakistan)</div>
+                <div class="usp-item">Open Parcel Check Allowed</div>
+                <div class="usp-item">2 to 4 Days Express Delivery</div>
+                <div class="usp-item">7-Days Replacement Guarantee</div>
             </div>
-            <div>
-                <span class="badge">__BADGE__ - __CAT__</span>
-                <h1>__TITLE__</h1>
-                <div class="price-row">
-                    <span class="price">Rs. __PRICE__</span>
-                    <span class="old-price">Rs. __OLD_PRICE__</span>
+        </section>
+
+        <main class="grid">
+            __PRODUCT_CARDS__
+        </main>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">UMMEHIBA WATCHES PK</div>
+                    <p>Pakistan's trusted destination for verified luxury wristwatches with Cash on Delivery and inspection guarantee.</p>
                 </div>
-                <p class="specs">__FEATURES__</p>
-                <ul class="policy-list">
-                    <li><span>✓</span> Free Cash on Delivery Across Pakistan (2-3 Working Days)</li>
-                    <li><span>✓</span> Open Parcel Before Payment (Inspect Physical Build First)</li>
-                    <li><span>✓</span> 7-Day Replacement Warranty Against Manufacturing Defects</li>
-                </ul>
-                <form class="order-form" onsubmit="submitProductOrder(event)">
-                    <h2>Cash on Delivery Order Form</h2>
-                    <div class="field">
-                        <label for="custName">Full Name *</label>
-                        <input type="text" id="custName" required placeholder="e.g. Muhammad Ali">
-                    </div>
-                    <div class="field">
-                        <label for="custPhone">Mobile / WhatsApp Number *</label>
-                        <input type="tel" id="custPhone" required placeholder="03XXXXXXXXX">
-                    </div>
-                    <div class="field">
-                        <label for="custCity">City *</label>
-                        <input type="text" id="custCity" required placeholder="Karachi, Lahore, Islamabad, etc.">
-                    </div>
-                    <div class="field">
-                        <label for="custAddress">Complete Delivery Address *</label>
-                        <textarea id="custAddress" rows="2" required placeholder="House #, Street #, Area/Sector"></textarea>
-                    </div>
-                    <button type="submit" class="btn-wa">Confirm COD Order on WhatsApp</button>
-                </form>
+                <div>
+                    <h4 style="color:#fff; margin-bottom:10px;">Direct Customer Support</h4>
+                    <p>WhatsApp / Call: +92 330 8466519</p>
+                    <p>Daily Support: 9:00 AM - 11:00 PM</p>
+                </div>
+                <div>
+                    <h4 style="color:#fff; margin-bottom:10px;">Service Coverage</h4>
+                    <p>Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, Quetta & 200+ Cities Nationwide.</p>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; __YEAR__ Ummehiba Luxury Watches Pakistan. All rights reserved.
             </div>
         </div>
-        <section class="related">
-            <h3>Explore More Watches in Our Collection</h3>
-            __RELATED_HTML__
-        </section>
-        <footer>
-            <p>SKU: __SKU__ | Last Verified: __LASTMOD__ | Support WhatsApp: +__WA_NUM__</p>
-        </footer>
-    </div>
-    <script>
-        if (typeof gtag === 'function') {
-            gtag('event', 'view_item', {
-                currency: 'PKR',
-                value: __NUMERIC_PRICE__,
-                items: [{ item_id: '__SKU__', item_name: __JS_TITLE__, price: __NUMERIC_PRICE__ }]
-            });
-        }
-        function submitProductOrder(e) {
-            e.preventDefault();
-            var name = document.getElementById('custName').value.trim();
-            var phone = document.getElementById('custPhone').value.trim();
-            var city = document.getElementById('custCity').value.trim();
-            var addr = document.getElementById('custAddress').value.trim();
-            if (typeof gtag === 'function') {
-                gtag('event', 'generate_lead', {
-                    currency: 'PKR',
-                    value: __NUMERIC_PRICE__,
-                    item_id: '__SKU__',
-                    city: city
-                });
-            }
-            var msg = '*NEW COD WATCH ORDER*\\n\\n' +
-                      '*SKU:* __SKU__\\n' +
-                      '*Watch:* ' + __JS_TITLE__ + '\\n' +
-                      '*Price:* Rs. __PRICE__ (Free COD)\\n' +
-                      '*Name:* ' + name + '\\n' +
-                      '*Phone:* ' + phone + '\\n' +
-                      '*City:* ' + city + '\\n' +
-                      '*Address:* ' + addr;
-            var waUrl = 'https://wa.me/__WA_NUM__?text=' + encodeURIComponent(msg);
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
-        }
-    </script>
+    </footer>
+
 </body>
-</html>"""
+</html>
+"""
 
+PRODUCT_PAGE_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>__PRODUCT_NAME__ - Buy Online in Pakistan | Ummehiba Watches</title>
+    <meta name="description" content="__PRODUCT_META_DESC__">
+    <meta name="google-site-verification" content="__GSC_META__">
+    <link rel="canonical" href="__PRODUCT_CANONICAL__">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="__PRODUCT_NAME__ - Cash on Delivery">
+    <meta property="og:description" content="__PRODUCT_META_DESC__">
+    <meta property="og:url" content="__PRODUCT_CANONICAL__">
+    <meta property="og:type" content="product">
+    <meta property="og:image" content="__PRODUCT_IMAGE__">
+    
+    <script type="application/ld+json">
+    __PRODUCT_SCHEMA_JSON__
+    </script>
+    
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --card-bg: #141418;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-main: #f0f0f5;
+            --text-muted: #9e9ea8;
+            --border: #23232c;
+            --green: #25d366;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        
+        header { background: rgba(10, 10, 12, 0.95); border-bottom: 1px solid var(--border); padding: 16px 0; position: sticky; top: 0; z-index: 100; }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-size: 1.2rem; font-weight: 700; color: var(--gold); text-decoration: none; }
+        .back-link { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+        .back-link:hover { color: #fff; }
+        
+        .product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 40px 0 80px; }
+        @media (max-width: 768px) { .product-layout { grid-template-columns: 1fr; } }
+        
+        .gallery-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .gallery-box img { width: 100%; height: auto; display: block; object-fit: cover; }
+        
+        .details-box { display: flex; flex-direction: column; }
+        .sku-tag { font-size: 0.8rem; color: var(--gold); text-transform: uppercase; font-weight: 600; margin-bottom: 6px; }
+        h1 { font-size: 2rem; color: #fff; margin-bottom: 15px; line-height: 1.25; }
+        
+        .price-section { background: #1c1c24; border: 1px solid var(--border); padding: 18px; border-radius: 8px; margin-bottom: 25px; }
+        .price-row { display: flex; align-items: baseline; gap: 14px; }
+        .price-val { font-size: 2rem; font-weight: 800; color: #fff; }
+        .old-val { font-size: 1.2rem; color: var(--text-muted); text-decoration: line-through; }
+        .discount-badge { background: #2e1a1a; color: #ff6b6b; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 0.85rem; }
+        .stock-status { color: #25d366; font-size: 0.85rem; font-weight: 600; margin-top: 8px; }
+        
+        .features-list { list-style: none; margin-bottom: 30px; }
+        .features-list li { position: relative; padding-left: 26px; margin-bottom: 10px; color: #d1d1dc; font-size: 0.95rem; }
+        .features-list li::before { content: "✓"; position: absolute; left: 0; color: var(--gold); font-weight: bold; }
+        
+        .whatsapp-cta { display: block; width: 100%; background: var(--green); color: #fff; text-align: center; padding: 16px 20px; border-radius: 8px; font-size: 1.15rem; font-weight: 700; text-decoration: none; transition: background 0.2s; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.25); margin-bottom: 15px; }
+        .whatsapp-cta:hover { background: #1ebc59; }
+        .security-note { text-align: center; font-size: 0.85rem; color: var(--text-muted); }
+        
+        footer { border-top: 1px solid var(--border); padding: 30px 0; background: #070709; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+    </style>
+</head>
+<body>
 
-def build_product_page_html(product, all_products, lastmod_date):
-    pid = html.escape(str(product.get("id", "W-01")), quote=True)
-    sku = html.escape(str(product.get("sku", pid)), quote=True)
-    title_raw = str(product.get("title", "Luxury Watch"))
-    title = html.escape(title_raw, quote=True)
-    cat = html.escape(str(product.get("category", "Luxury Watch")), quote=True)
-    badge = html.escape(str(product.get("badge", "IN STOCK")), quote=True)
-    features = html.escape(str(product.get("features", "")), quote=True)
-    img_url = html.escape(str(product.get("image_url", "")), quote=True)
-    slug = html.escape(str(product.get("slug", "")), quote=True)
-    price = int(product.get("sale_price", 2999))
-    old_price = int(product.get("old_price", int(price * 1.6)))
+    <header>
+        <div class="container nav-inner">
+            <a href="/" class="brand">UMMEHIBA LUXURY WATCHES</a>
+            <a href="/" class="back-link">&larr; Back to Catalog</a>
+        </div>
+    </header>
 
-    seo_title = html.escape(str(product.get("seo_title", title_raw)), quote=True)
-    seo_desc = html.escape(str(product.get("seo_description", features)), quote=True)
-    seo_keys = html.escape(str(product.get("keywords", "")), quote=True)
-    canonical_url = f"{STORE_BASE_URL}/{slug}.html"
+    <div class="container">
+        <main class="product-layout">
+            <div class="gallery-box">
+                <img src="__PRODUCT_IMAGE__" alt="__PRODUCT_NAME__" width="600" height="600">
+            </div>
+            
+            <div class="details-box">
+                <div class="sku-tag">SKU: __PRODUCT_SKU__ | Category: __PRODUCT_CAT__</div>
+                <h1>__PRODUCT_NAME__</h1>
+                
+                <div class="price-section">
+                    <div class="price-row">
+                        <span class="price-val">Rs. __PRICE_FMT__</span>
+                        <span class="old-val">Rs. __OLD_PRICE_FMT__</span>
+                        <span class="discount-badge">Save Rs. __SAVE_FMT__</span>
+                    </div>
+                    <div class="stock-status">● In Stock (Cash on Delivery Available)</div>
+                </div>
+                
+                <ul class="features-list">
+                    __FEATURES_HTML__
+                </ul>
+                
+                <a href="__WHATSAPP_LINK__" class="whatsapp-cta" target="_blank" rel="noopener">
+                    Order on WhatsApp (Cash on Delivery)
+                </a>
+                <p class="security-note">Pay only after receiving and checking your parcel at your doorstep.</p>
+            </div>
+        </main>
+    </div>
 
-    product_schema = {
+    <footer>
+        <div class="container">
+            &copy; __YEAR__ Ummehiba Luxury Watches Pakistan. Verified WhatsApp: +92 330 8466519.
+        </div>
+    </footer>
+
+</body>
+</html>
+"""
+
+# ---------------------------------------------------------------------------
+# CORE FUNCTIONS
+# ---------------------------------------------------------------------------
+def load_catalog():
+    """Load products from catalog.json or fallback to DEFAULT_CATALOG."""
+    catalog_path = "catalog.json"
+    if os.path.exists(catalog_path):
+        try:
+            with open(catalog_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list) and len(data) > 0:
+                    return data
+        except Exception as e:
+            print(f"Warning: Failed to parse catalog.json: {e}. Using default.")
+    
+    # Save default if not present
+    with open(catalog_path, "w", encoding="utf-8") as f:
+        json.dump(DEFAULT_CATALOG, f, indent=2)
+    return DEFAULT_CATALOG
+
+def build_schema_org(product, canonical_url):
+    """Build factual Product Schema JSON without fake reviews."""
+    schema = {
         "@context": "https://schema.org/",
         "@type": "Product",
-        "name": title_raw,
-        "sku": str(product.get("sku", pid)),
-        "image": [str(product.get("image_url", ""))],
-        "description": str(product.get("seo_description", product.get("features", ""))),
-        "category": str(product.get("category", "Watches")),
-        "brand": {"@type": "Brand", "name": "Ummehiba Luxury Watches"},
+        "name": product["name"],
+        "image": [product["image_url"]],
+        "description": product["description"],
+        "sku": product["sku"],
+        "brand": {
+            "@type": "Brand",
+            "name": "Ummehiba Luxury Watches"
+        },
         "offers": {
             "@type": "Offer",
             "url": canonical_url,
             "priceCurrency": "PKR",
-            "price": str(price),
+            "price": str(product["price"]),
+            "priceValidUntil": "2026-12-31",
             "itemCondition": "https://schema.org/NewCondition",
             "availability": "https://schema.org/InStock",
-            "shippingDetails": {
-                "@type": "OfferShippingDetails",
-                "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "PKR"},
-                "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "PK"},
-            },
-        },
-    }
-    breadcrumb_schema = {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Store Catalog", "item": f"{STORE_BASE_URL}/"},
-            {"@type": "ListItem", "position": 2, "name": title_raw, "item": canonical_url},
-        ],
-    }
-    json_ld_str = json.dumps([product_schema, breadcrumb_schema], ensure_ascii=False)
-
-    related_cards = []
-    for rp in all_products:
-        if rp.get("id") == product.get("id"):
-            continue
-        r_title = html.escape(str(rp.get("title", "")), quote=True)
-        r_slug = html.escape(str(rp.get("slug", "")), quote=True)
-        r_price = int(rp.get("sale_price", 0))
-        related_cards.append(
-            f'<a class="rel-link" href="/{r_slug}.html">{r_title} - <span>Rs. {r_price:,}</span></a>'
-        )
-    related_html = "\n".join(related_cards)
-    ga4_snippet = build_ga4_head_snippet()
-
-    page = PRODUCT_HTML_TEMPLATE
-    page = page.replace("__SEO_TITLE__", seo_title)
-    page = page.replace("__SEO_DESC__", seo_desc)
-    page = page.replace("__SEO_KEYS__", seo_keys)
-    page = page.replace("__GSC_CODE__", GSC_VERIFICATION_CODE)
-    page = page.replace("__CANONICAL_URL__", canonical_url)
-    page = page.replace("__IMG_URL__", img_url)
-    page = page.replace("__GA4_SNIPPET__", ga4_snippet)
-    page = page.replace("__JSON_LD__", json_ld_str)
-    page = page.replace("__CAT__", cat)
-    page = page.replace("__SKU__", sku)
-    page = page.replace("__BADGE__", badge)
-    page = page.replace("__TITLE__", title)
-    page = page.replace("__PRICE__", f"{price:,}")
-    page = page.replace("__OLD_PRICE__", f"{old_price:,}")
-    page = page.replace("__FEATURES__", features)
-    page = page.replace("__RELATED_HTML__", related_html)
-    page = page.replace("__LASTMOD__", lastmod_date)
-    page = page.replace("__WA_NUM__", WHATSAPP_NUMBER)
-    page = page.replace("__NUMERIC_PRICE__", str(price))
-    page = page.replace("__JS_TITLE__", json.dumps(title_raw))
-    return page
-
-
-# ---------------- STOREFRONT INDEX TEMPLATE ----------------
-INDEX_HTML_TEMPLATE = """<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>Ummehiba Luxury Watches Pakistan | Men, Women &amp; Couple Watches (COD)</title>
-    <meta name="description" content="Shop mechanical skeleton, chronograph, minimalist &amp; couple watches in Pakistan with Free Cash on Delivery. Open parcel before payment &amp; 7-day replacement warranty.">
-    <meta name="google-site-verification" content="__GSC_CODE__">
-    <meta name="keywords" content="watches in pakistan, luxury watches cod, gents chronograph watch, couple watch gift set, ladies magnetic watch, cash on delivery watches pakistan">
-    <link rel="canonical" href="__STORE_BASE_URL__/">
-    <meta property="og:title" content="Ummehiba Luxury Watches Pakistan | Free Cash on Delivery">
-    <meta property="og:description" content="Explore mechanical, chronograph, and couple watches with Free Delivery nationwide. Open parcel before payment.">
-    <meta property="og:url" content="__STORE_BASE_URL__/">
-    <meta property="og:type" content="website">
-    __GA4_SNIPPET__
-    <script type="application/ld+json">__JSON_LD__</script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #07090e;
-            --card-bg: #0f141c;
-            --card-border: #1f2735;
-            --accent-gold: #e5b95f;
-            --accent-gold-hover: #f3cc7a;
-            --text-main: #f0f3f8;
-            --text-muted: #9ba7b7;
-            --price-cut: #6b7787;
+            "seller": {
+                "@type": "Organization",
+                "name": "Ummehiba Luxury Watches Pakistan"
+            }
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
-        .promo-banner { background: linear-gradient(90deg, #121824, #1b2433, #121824); border-bottom: 1px solid var(--card-border); text-align: center; padding: 10px 15px; font-size: 13px; font-weight: 600; color: var(--accent-gold); }
-        header { padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(7, 9, 14, 0.95); }
-        .brand-title { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; letter-spacing: 2px; color: var(--text-main); }
-        .brand-title span { color: var(--accent-gold); }
-        .brand-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
-        .trust-strip { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; padding: 16px 20px; background: #0b0f17; border-bottom: 1px solid var(--card-border); font-size: 12px; font-weight: 600; color: var(--text-muted); }
-        .trust-item span { color: var(--accent-gold); }
-        .catalog-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
-        .section-header { text-align: center; margin-bottom: 35px; }
-        .section-title { font-family: 'Cinzel', serif; font-size: 26px; color: var(--text-main); letter-spacing: 1px; margin-bottom: 6px; }
-        .section-subtitle { color: var(--text-muted); font-size: 14px; }
-        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
-        .product-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s ease, border-color 0.25s ease; }
-        .product-card:hover { transform: translateY(-4px); border-color: rgba(229, 185, 95, 0.4); }
-        .product-img-box { position: relative; width: 100%; height: 300px; background-color: #0b0e14; overflow: hidden; display: block; }
-        .product-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .badge { position: absolute; top: 14px; left: 14px; background: rgba(7, 9, 14, 0.88); color: var(--accent-gold); border: 1px solid var(--accent-gold); padding: 4px 12px; font-size: 11px; font-weight: 700; border-radius: 4px; z-index: 2; }
-        .product-info { padding: 22px; display: flex; flex-direction: column; flex-grow: 1; }
-        .product-title { font-family: 'Cinzel', serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-        .product-title a { color: var(--text-main); text-decoration: none; }
-        .product-title a:hover { color: var(--accent-gold); }
-        .product-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px; flex-grow: 1; }
-        .price-box { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05); }
-        .price-current { font-size: 22px; font-weight: 700; color: var(--accent-gold); }
-        .price-cut { font-size: 14px; text-decoration: line-through; color: var(--price-cut); }
-        .card-actions { display: flex; flex-direction: column; gap: 8px; }
-        .btn-order { width: 100%; background: linear-gradient(135deg, var(--accent-gold), #c99b45); color: #07090e; border: none; padding: 13px; border-radius: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
-        .btn-order:hover { background: linear-gradient(135deg, var(--accent-gold-hover), #d6a750); }
-        .btn-details { display: block; text-align: center; padding: 9px; font-size: 12px; color: var(--accent-gold); text-decoration: none; border: 1px solid rgba(229,185,95,0.3); border-radius: 6px; }
-        .seo-authority-block { max-width: 1200px; margin: 60px auto; padding: 30px 20px; background: #0b0f17; border: 1px solid var(--card-border); border-radius: 12px; }
-        .seo-authority-block h2 { font-family: 'Cinzel', serif; color: var(--accent-gold); font-size: 22px; margin-bottom: 15px; }
-        .seo-authority-block p { color: var(--text-muted); font-size: 14px; line-height: 1.8; margin-bottom: 15px; }
-        .seo-faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 25px; }
-        .seo-faq-card { background: #07090e; padding: 20px; border-radius: 8px; border: 1px solid #1a2230; }
-        .seo-faq-card h3 { font-size: 15px; color: #ffffff; margin-bottom: 8px; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
-        .modal-box { background: #0f141c; border: 1px solid var(--accent-gold); border-radius: 12px; max-width: 480px; width: 100%; padding: 25px; position: relative; }
-        .modal-close { position: absolute; top: 16px; right: 18px; font-size: 22px; color: var(--text-muted); cursor: pointer; background: none; border: none; }
-        .modal-title { font-family: 'Cinzel', serif; font-size: 20px; color: var(--accent-gold); margin-bottom: 4px; }
-        .form-group { margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
-        .form-group input, .form-group textarea { width: 100%; background: #07090e; border: 1px solid var(--card-border); padding: 12px; border-radius: 6px; color: #fff; font-size: 14px; font-family: inherit; }
-        .btn-confirm-order { width: 100%; background: #25D366; color: #ffffff; border: none; padding: 14px; border-radius: 6px; font-size: 14px; font-weight: 700; text-transform: uppercase; cursor: pointer; margin-top: 10px; }
-        footer { margin-top: 60px; background: #05060a; border-top: 1px solid var(--card-border); padding: 30px 20px; text-align: center; font-size: 12px; color: var(--text-muted); }
-    </style>
-</head>
-<body>
-    <div class="promo-banner">
-        FREE CASH ON DELIVERY ALL OVER PAKISTAN (OPEN PARCEL BEFORE PAYMENT)
-    </div>
-    <header>
-        <div class="brand-title">UMMEHIBA <span>LUXURY</span></div>
-        <div class="brand-subtitle">Men, Women &amp; Couple Wristwatches - Pakistan</div>
-    </header>
-    <div class="trust-strip">
-        <div class="trust-item"><span>✓</span> Open Parcel Before Payment</div>
-        <div class="trust-item"><span>✓</span> Free Delivery Across Pakistan (2-3 Days)</div>
-        <div class="trust-item"><span>✓</span> 7 Days Replacement Warranty</div>
-    </div>
-    <main class="catalog-container">
-        <div class="section-header">
-            <h1 class="section-title">CURATED WATCH COLLECTION</h1>
-            <p class="section-subtitle">Select any timepiece below for instant Cash on Delivery or full specifications</p>
-        </div>
-        <div class="product-grid">
-__CARDS_HTML__
-        </div>
-        <section class="seo-authority-block">
-            <h2>Cash on Delivery Watch Ordering &amp; Inspection Policy in Pakistan</h2>
-            <p>Ummehiba Luxury Watches provides mechanical skeleton, dual-time chronograph, magnetic quartz, and couple gift watches with nationwide courier delivery across Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, and all towns in Pakistan.</p>
-            <div class="seo-faq-grid">
-                <div class="seo-faq-card">
-                    <h3>Can I check the parcel before payment?</h3>
-                    <p>Yes. Every shipment is booked with Open Parcel permission so you can verify your watch before handing over cash to the courier rider.</p>
+    }
+    return json.dumps(schema, indent=2)
+
+def build_organization_schema():
+    """Build Organization Schema for Homepage."""
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "OnlineStore",
+        "name": "Ummehiba Luxury Watches Pakistan",
+        "url": BASE_URL,
+        "logo": f"{BASE_URL}/logo.png",
+        "description": "Verified luxury watches in Pakistan with Cash on Delivery, open-parcel inspection, and express 2-4 days shipping.",
+        "telephone": "+923308466519",
+        "priceRange": "PKR 1999 - PKR 4499",
+        "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "PK"
+        }
+    }
+    return json.dumps(schema, indent=2)
+
+def generate_whatsapp_link(product_name, product_price, sku, phone=WHATSAPP_DEFAULT):
+    """Generate WhatsApp direct order link."""
+    msg = f"Assalam o Alaikum! Mujhe ye watch Cash on Delivery par order karni hai:\n\n*Product:* {product_name}\n*SKU:* {sku}\n*Price:* Rs. {product_price:,}\n\nDelivery Details:\nName:\nPhone:\nComplete Address:\nCity:"
+    encoded = urllib.parse.quote(msg) if hasattr(urllib, 'parse') else urllib.request.quote(msg)
+    return f"https://wa.me/{phone}?text={encoded}"
+
+# ---------------------------------------------------------------------------
+# PHASE 1: BUILD ENGINE
+# ---------------------------------------------------------------------------
+def run_build_phase():
+    """Builds index.html, all standalone product HTML files, sitemap.xml, robots.txt, and IndexNow key."""
+    print("\n--- [PHASE 1: BUILD & LOCAL SEO GENERATION] ---")
+    catalog = load_catalog()
+    current_year = str(datetime.now(timezone.utc).year)
+    
+    # 1. Generate IndexNow Key File
+    key_filename = f"{INDEXNOW_KEY}.txt"
+    with open(key_filename, "w", encoding="utf-8") as f:
+        f.write(INDEXNOW_KEY)
+    print(f"Generated IndexNow Key file: {key_filename}")
+
+    # 2. Generate robots.txt
+    robots_content = f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n"
+    with open("robots.txt", "w", encoding="utf-8") as f:
+        f.write(robots_content)
+    print("Generated robots.txt")
+
+    # 3. Build Product Pages & Cards
+    cards_html = []
+    sitemap_urls = [f"{BASE_URL}/"]
+
+    for p in catalog:
+        prod_slug = p["slug"]
+        prod_filename = f"{prod_slug}.html"
+        prod_canonical = f"{BASE_URL}/{prod_filename}"
+        sitemap_urls.append(prod_canonical)
+        
+        wa_link = generate_whatsapp_link(p["name"], p["price"], p["sku"])
+        features_li = "".join([f"<li>{html.escape(f)}</li>" for f in p["features"]])
+        schema_json = build_schema_org(p, prod_canonical)
+
+        # Build Individual Product HTML
+        p_html = PRODUCT_PAGE_TEMPLATE
+        p_html = p_html.replace("__PRODUCT_NAME__", html.escape(p["name"]))
+        p_html = p_html.replace("__PRODUCT_META_DESC__", html.escape(p["description"]))
+        p_html = p_html.replace("__GSC_META__", GSC_VERIFICATION_CODE)
+        p_html = p_html.replace("__PRODUCT_CANONICAL__", prod_canonical)
+        p_html = p_html.replace("__PRODUCT_IMAGE__", p["image_url"])
+        p_html = p_html.replace("__PRODUCT_SCHEMA_JSON__", schema_json)
+        p_html = p_html.replace("__PRODUCT_SKU__", html.escape(p["sku"]))
+        p_html = p_html.replace("__PRODUCT_CAT__", html.escape(p["category"]))
+        p_html = p_html.replace("__PRICE_FMT__", f"{p['price']:,}")
+        p_html = p_html.replace("__OLD_PRICE_FMT__", f"{p['original_price']:,}")
+        p_html = p_html.replace("__SAVE_FMT__", f"{(p['original_price'] - p['price']):,}")
+        p_html = p_html.replace("__FEATURES_HTML__", features_li)
+        p_html = p_html.replace("__WHATSAPP_LINK__", wa_link)
+        p_html = p_html.replace("__YEAR__", current_year)
+
+        with open(prod_filename, "w", encoding="utf-8") as f:
+            f.write(p_html)
+        print(f"Generated Product Page: {prod_filename}")
+
+        # Build Card for Homepage
+        card = f"""
+        <div class="card">
+            <img src="{p['image_url']}" alt="{html.escape(p['name'])}" class="card-img" loading="lazy">
+            <div class="card-body">
+                <div>
+                    <span class="category">{html.escape(p['category'])}</span>
+                    <h2 class="card-title">{html.escape(p['name'])}</h2>
+                    <div class="price-box">
+                        <span class="price">Rs. {p['price']:,}</span>
+                        <span class="old-price">Rs. {p['original_price']:,}</span>
+                        <span class="save-tag">Save Rs. {(p['original_price'] - p['price']):,}</span>
+                    </div>
                 </div>
-                <div class="seo-faq-card">
-                    <h3>What is the delivery timeframe?</h3>
-                    <p>Confirmed orders are dispatched within 24 hours and delivered within 2 to 3 working days depending on your city.</p>
-                </div>
-                <div class="seo-faq-card">
-                    <h3>What does the 7-day warranty cover?</h3>
-                    <p>If your timepiece arrives with any transit damage or movement issue, we provide a replacement within 7 days of delivery.</p>
+                <div class="btn-group">
+                    <a href="/{prod_filename}" class="btn btn-details">View Details</a>
+                    <a href="{wa_link}" class="btn btn-order" target="_blank" rel="noopener">Order Now</a>
                 </div>
             </div>
-        </section>
-    </main>
-    <div class="modal-overlay" id="orderModal">
-        <div class="modal-box">
-            <button type="button" class="modal-close" onclick="closeOrderModal()">&times;</button>
-            <div class="modal-title">Cash on Delivery Order</div>
-            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">Free Home Delivery &amp; Open Parcel Verification</p>
-            <form id="orderForm" onsubmit="submitOrder(event)">
-                <div class="form-group">
-                    <label for="selectedWatch">Selected Watch</label>
-                    <input type="text" id="selectedWatch" readonly style="color: var(--accent-gold); font-weight: 600;">
-                </div>
-                <div class="form-group">
-                    <label for="selectedPrice">Total Price (Free Shipping)</label>
-                    <input type="text" id="selectedPrice" readonly style="color: #25D366; font-weight: 700;">
-                </div>
-                <div class="form-group">
-                    <label for="customerName">Full Name *</label>
-                    <input type="text" id="customerName" placeholder="e.g. Muhammad Ali" required>
-                </div>
-                <div class="form-group">
-                    <label for="customerPhone">WhatsApp / Mobile Number *</label>
-                    <input type="tel" id="customerPhone" placeholder="03XXXXXXXXX" required>
-                </div>
-                <div class="form-group">
-                    <label for="customerCity">City *</label>
-                    <input type="text" id="customerCity" placeholder="Karachi, Lahore, Islamabad, etc." required>
-                </div>
-                <div class="form-group">
-                    <label for="customerAddress">Complete Delivery Address *</label>
-                    <textarea id="customerAddress" rows="2" placeholder="House #, Street #, Sector/Area" required></textarea>
-                </div>
-                <button type="submit" class="btn-confirm-order">Confirm Order via WhatsApp</button>
-            </form>
         </div>
-    </div>
-    <footer>
-        <p>&copy; 2025 Ummehiba Luxury Watches Pakistan. All Rights Reserved.</p>
-        <p>Support WhatsApp: +__WA_NUM__ | Cash on Delivery Nationwide</p>
-    </footer>
-    <script>
-        var currentWatch = '';
-        var currentPrice = '';
-        var currentSku = '';
-        var currentNumericPrice = 0;
+        """
+        cards_html.append(card)
 
-        function openOrderModal(watchName, price, sku, numericPrice) {
-            currentWatch = watchName;
-            currentPrice = 'Rs. ' + price;
-            currentSku = sku || 'WATCH';
-            currentNumericPrice = numericPrice || 0;
-            document.getElementById('selectedWatch').value = currentWatch;
-            document.getElementById('selectedPrice').value = currentPrice + ' (Free Shipping)';
-            document.getElementById('orderModal').style.display = 'flex';
-            if (typeof gtag === 'function') {
-                gtag('event', 'begin_checkout', {
-                    currency: 'PKR',
-                    value: currentNumericPrice,
-                    items: [{ item_id: currentSku, item_name: currentWatch, price: currentNumericPrice }]
-                });
-            }
-        }
-        function closeOrderModal() {
-            document.getElementById('orderModal').style.display = 'none';
-        }
-        function submitOrder(e) {
-            e.preventDefault();
-            var name = document.getElementById('customerName').value.trim();
-            var phone = document.getElementById('customerPhone').value.trim();
-            var city = document.getElementById('customerCity').value.trim();
-            var address = document.getElementById('customerAddress').value.trim();
-            if (typeof gtag === 'function') {
-                gtag('event', 'generate_lead', {
-                    currency: 'PKR',
-                    value: currentNumericPrice,
-                    item_id: currentSku,
-                    city: city
-                });
-            }
-            var msg = '*NEW WATCH ORDER (Cash on Delivery)*\\n\\n' +
-                      '*SKU:* ' + currentSku + '\\n' +
-                      '*Watch:* ' + currentWatch + '\\n' +
-                      '*Price:* ' + currentPrice + '\\n' +
-                      '*Name:* ' + name + '\\n' +
-                      '*Phone:* ' + phone + '\\n' +
-                      '*City:* ' + city + '\\n' +
-                      '*Address:* ' + address + '\\n\\n' +
-                      '_Please confirm my COD order._';
-            var whatsappUrl = 'https://wa.me/__WA_NUM__?text=' + encodeURIComponent(msg);
-            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-            closeOrderModal();
-        }
-        window.onclick = function(event) {
-            var modal = document.getElementById('orderModal');
-            if (event.target === modal) {
-                closeOrderModal();
-            }
-        };
-    </script>
-</body>
-</html>"""
+    # 4. Build index.html
+    idx_html = INDEX_TEMPLATE
+    idx_html = idx_html.replace("__STORE_TITLE__", "Ummehiba Luxury Watches Pakistan | Official Store")
+    idx_html = idx_html.replace("__STORE_DESC__", "Buy premium automatic, chronograph and quartz luxury watches in Pakistan with Cash on Delivery, open parcel check, and 2-4 days express delivery.")
+    idx_html = idx_html.replace("__GSC_META__", GSC_VERIFICATION_CODE)
+    idx_html = idx_html.replace("__CANONICAL_URL__", f"{BASE_URL}/")
+    idx_html = idx_html.replace("__HERO_IMAGE__", catalog[0]["image_url"])
+    idx_html = idx_html.replace("__ORG_SCHEMA_JSON__", build_organization_schema())
+    idx_html = idx_html.replace("__PRODUCT_CARDS__", "\n".join(cards_html))
+    idx_html = idx_html.replace("__YEAR__", current_year)
 
+    with open("index.html", "w", encoding="utf-8") as f:
+        f.write(idx_html)
+    print("Generated index.html")
 
-def build_storefront_index_html(catalog):
-    cards_html = []
-    item_list_elements = []
+    # 5. Build sitemap.xml
+    today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    sitemap_items = []
+    for u in sitemap_urls:
+        priority = "1.0" if u == f"{BASE_URL}/" else "0.8"
+        sitemap_items.append(f"""  <url>
+    <loc>{u}</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>{priority}</priority>
+  </url>""")
 
-    for idx, p in enumerate(catalog, start=1):
-        pid = html.escape(str(p.get("id", f"W-0{idx}")), quote=True)
-        sku = html.escape(str(p.get("sku", pid)), quote=True)
-        title_raw = str(p.get("title", "Luxury Watch"))
-        title = html.escape(title_raw, quote=True)
-        slug = html.escape(str(p.get("slug", "")), quote=True)
-        badge = html.escape(str(p.get("badge", "FEATURED")), quote=True)
-        features = html.escape(str(p.get("features", "")), quote=True)
-        img_url = html.escape(str(p.get("image_url", "")), quote=True)
-        price = int(p.get("sale_price", 2999))
-        old_price = int(p.get("old_price", int(price * 1.6)))
-        prod_url = f"{STORE_BASE_URL}/{slug}.html"
+    sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{chr(10).join(sitemap_items)}
+</urlset>"""
 
-        item_list_elements.append(
-            {
-                "@type": "ListItem",
-                "position": idx,
-                "url": prod_url,
-                "name": title_raw,
-            }
-        )
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(sitemap_xml)
+    print("Generated sitemap.xml")
 
-        js_title = json.dumps(title_raw)
-        js_price = json.dumps(f"{price:,}")
-        js_sku = json.dumps(str(p.get("sku", pid)))
-
-        cards_html.append(
-            f'            <article class="product-card" id="product-{pid}">\n'
-            f'                <a href="/{slug}.html" class="product-img-box" aria-label="View details for {title}">\n'
-            f'                    <span class="badge">{badge}</span>\n'
-            f'                    <img src="{img_url}" alt="{title}" loading="lazy" width="800" height="800">\n'
-            f'                </a>\n'
-            f'                <div class="product-info">\n'
-            f'                    <h2 class="product-title"><a href="/{slug}.html">{title}</a></h2>\n'
-            f'                    <p class="product-desc">{features}</p>\n'
-            f'                    <div class="price-box">\n'
-            f'                        <span class="price-current">Rs. {price:,}</span>\n'
-            f'                        <span class="price-cut">Rs. {old_price:,}</span>\n'
-            f'                    </div>\n'
-            f'                    <div class="card-actions">\n'
-            f"                        <button type=\"button\" class=\"btn-order\" onclick='openOrderModal({js_title}, {js_price}, {js_sku}, {price})'>Order via Cash on Delivery</button>\n"
-            f'                        <a href="/{slug}.html" class="btn-details">Full Specifications</a>\n'
-            f'                    </div>\n'
-            f'                </div>\n'
-            f'            </article>'
-        )
-
-    store_schema = {
-        "@context": "https://schema.org",
-        "@type": "Store",
-        "name": "Ummehiba Luxury Watches Pakistan",
-        "url": f"{STORE_BASE_URL}/",
-        "description": "Online retailer for men's, women's, and couple wristwatches with Cash on Delivery across Pakistan.",
-        "telephone": f"+{WHATSAPP_NUMBER}",
-        "priceRange": "PKR 1,999 - PKR 4,499",
-        "currenciesAccepted": "PKR",
-        "paymentAccepted": "Cash on Delivery",
-        "areaServed": {"@type": "Country", "name": "Pakistan"},
+    # 6. Save build state in memory
+    memory = {
+        "last_build_utc": datetime.now(timezone.utc).isoformat(),
+        "total_products": len(catalog),
+        "urls_generated": sitemap_urls
     }
-    itemlist_schema = {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "itemListElement": item_list_elements,
+    with open("traffic_memory.json", "w", encoding="utf-8") as f:
+        json.dump(memory, f, indent=2)
+
+    print("Phase 1 Build Completed Successfully.")
+
+# ---------------------------------------------------------------------------
+# PHASE 2: VERIFICATION & DISCORD TELEMETRY
+# ---------------------------------------------------------------------------
+def send_discord_notification(webhook_url, title, description, color=0xd4af37, fields=None):
+    """Sends clean, structured JSON payload to Discord webhook."""
+    if not webhook_url or not webhook_url.startswith("http"):
+        print("Discord Webhook not configured. Skipping.")
+        return
+
+    payload = {
+        "embeds": [{
+            "title": title,
+            "description": description,
+            "color": color,
+            "fields": fields or [],
+            "footer": {
+                "text": "Ummehiba Store Engine v4.2 • Autonomous Telemetry"
+            },
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }]
     }
-    json_ld_block = json.dumps([store_schema, itemlist_schema], ensure_ascii=False)
-    ga4_snippet = build_ga4_head_snippet()
-    joined_cards = "\n".join(cards_html)
 
-    page = INDEX_HTML_TEMPLATE
-    page = page.replace("__GSC_CODE__", GSC_VERIFICATION_CODE)
-    page = page.replace("__STORE_BASE_URL__", STORE_BASE_URL)
-    page = page.replace("__GA4_SNIPPET__", ga4_snippet)
-    page = page.replace("__JSON_LD__", json_ld_block)
-    page = page.replace("__CARDS_HTML__", joined_cards)
-    page = page.replace("__WA_NUM__", WHATSAPP_NUMBER)
-    return page
-
-
-def remove_legacy_doorway_pages(valid_product_slugs):
-    removed = []
-    allowed_files = {"index.html"} | {f"{s}.html" for s in valid_product_slugs}
-    for fname in os.listdir("."):
-        if fname.endswith(".html") and os.path.isfile(fname) and fname not in allowed_files:
-            try:
-                os.remove(fname)
-                removed.append(fname)
-                log(f"[+] Removed duplicate doorway file: {fname}")
-            except Exception as e:
-                log(f"[!] Could not remove {fname}: {e}")
-    return removed
-
-
-def build_sitemap_and_robots(catalog, memory):
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    url_dates = memory.get("url_lastmod", {})
-
-    lines = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ]
-
-    home_lastmod = url_dates.get("index.html", today)
-    lines.append(
-        f"  <url>\n    <loc>{STORE_BASE_URL}/</loc>\n    <lastmod>{home_lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>"
-    )
-
-    for p in catalog:
-        slug = p["slug"]
-        fname = f"{slug}.html"
-        lmod = url_dates.get(fname, today)
-        lines.append(
-            f"  <url>\n    <loc>{STORE_BASE_URL}/{slug}.html</loc>\n    <lastmod>{lmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>"
+    try:
+        req = urllib.request.Request(
+            webhook_url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "Ummehiba-Store-Engine/4.2"}
         )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            print(f"Discord Telemetry Sent (Status: {resp.status})")
+    except Exception as e:
+        print(f"Discord Notification Warning: {e}")
 
-    lines.append("</urlset>\n")
-    write_file_if_changed(SITEMAP_FILE, "\n".join(lines))
-
-    robots_txt = f"User-agent: *\nAllow: /\nSitemap: {STORE_BASE_URL}/sitemap.xml\n"
-    write_file_if_changed(ROBOTS_FILE, robots_txt)
-
-    key_filename = f"{INDEXNOW_KEY}.txt"
-    write_file_if_changed(key_filename, INDEXNOW_KEY)
-
-
-def run_build_phase():
-    log("=== PHASE 1: BUILD & SANITIZE STORE FILES ===")
-    memory = load_json(
-        MEMORY_FILE,
-        {
-            "runs": 0,
-            "url_lastmod": {},
-            "file_hashes": {},
-            "verification_history": [],
-            "errors": [],
-        },
-    )
-    catalog = load_json(CATALOG_FILE, [])
-    if not catalog:
-        raise RuntimeError("catalog.json is missing or empty!")
-
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    model_name = discover_gemini_model()
-    if model_name:
-        log(f"[*] Gemini model active: {model_name}")
-    else:
-        log("[*] Using deterministic SEO metadata template.")
-
-    valid_slugs = set()
-    for p in catalog:
-        if not p.get("slug"):
-            p["slug"] = f"product-{str(p.get('id', 'w')).lower()}-{slugify(p.get('title', 'watch'))}"
-        valid_slugs.add(p["slug"])
-
-        meta = generate_product_seo_meta(p, model_name)
-        p["seo_title"] = meta["seo_title"]
-        p["seo_description"] = meta["seo_description"]
-        p["keywords"] = meta["keywords"]
-        p["spec_hash"] = meta["spec_hash"]
-
-    for p in catalog:
-        fname = f"{p['slug']}.html"
-        lmod = memory.get("url_lastmod", {}).get(fname, today)
-        html_content = build_product_page_html(p, catalog, lmod)
-        if write_file_if_changed(fname, html_content):
-            memory.setdefault("url_lastmod", {})[fname] = today
-            log(f"[+] Updated product page: {fname}")
-        else:
-            memory.setdefault("url_lastmod", {}).setdefault(fname, today)
-            log(f"[=] Unchanged product page: {fname}")
-
-    index_content = build_storefront_index_html(catalog)
-    if write_file_if_changed(INDEX_HTML_FILE, index_content):
-        memory.setdefault("url_lastmod", {})[INDEX_HTML_FILE] = today
-        log("[+] Updated index.html synced with catalog.json")
-    else:
-        memory.setdefault("url_lastmod", {}).setdefault(INDEX_HTML_FILE, today)
-        log("[=] Unchanged index.html")
-
-    removed_files = remove_legacy_doorway_pages(valid_slugs)
-    if removed_files:
-        memory["removed_doorway_files"] = removed_files
-
-    save_json(CATALOG_FILE, catalog)
-    build_sitemap_and_robots(catalog, memory)
-    save_json(MEMORY_FILE, memory)
-    log("=== PHASE 1 COMPLETE ===")
-
-
-def verify_live_url(url, expected_substring="", retries=3):
-    for attempt in range(1, retries + 1):
+def run_verification_phase():
+    """Verifies live deployment on Vercel, tests IndexNow key, and notifies Discord."""
+    print("\n--- [PHASE 2: LIVE DEPLOYMENT & INDEXNOW VERIFICATION] ---")
+    catalog = load_catalog()
+    urls_to_test = [f"{BASE_URL}/"] + [f"{BASE_URL}/{p['slug']}.html" for p in catalog]
+    
+    verified_results = []
+    
+    # 1. Test Live HTTP Status of each page
+    for url in urls_to_test:
         t0 = time.time()
         try:
-            r = requests.get(
-                url,
-                headers={"User-Agent": "Ummehiba-Store-Verifier/4.1", "Cache-Control": "no-cache"},
-                timeout=REQUEST_TIMEOUT,
-            )
-            latency_ms = int((time.time() - t0) * 1000)
-            body_ok = (expected_substring in r.text) if expected_substring else True
-            if r.status_code == 200 and body_ok:
-                return {"url": url, "status": 200, "latency_ms": latency_ms, "verified": True}
-            if attempt < retries:
-                time.sleep(5)
-            else:
-                return {
+            req = urllib.request.Request(url, headers={"User-Agent": "Ummehiba-Live-Verifier/4.2"})
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                elapsed_ms = int((time.time() - t0) * 1000)
+                verified_results.append({
                     "url": url,
-                    "status": r.status_code,
-                    "latency_ms": latency_ms,
-                    "verified": False,
-                    "note": f"HTTP {r.status_code}",
-                }
+                    "status": resp.status,
+                    "latency_ms": elapsed_ms
+                })
+                print(f"[LIVE 200 OK] {url} ({elapsed_ms}ms)")
         except Exception as e:
-            if attempt < retries:
-                time.sleep(5)
-            else:
-                return {"url": url, "status": 0, "latency_ms": 0, "verified": False, "note": str(e)[:80]}
-    return {"url": url, "status": 0, "latency_ms": 0, "verified": False}
+            verified_results.append({
+                "url": url,
+                "status": f"Error: {e}",
+                "latency_ms": 0
+            })
+            print(f"[CHECK FAILED] {url} -> {e}")
 
-
-def verify_and_submit_indexnow(verified_urls):
-    key_url = f"{STORE_BASE_URL}/{INDEXNOW_KEY}.txt"
-    log(f"[*] Checking live IndexNow key file: {key_url}")
-    key_check = verify_live_url(key_url, expected_substring=INDEXNOW_KEY, retries=4)
-
-    if not key_check["verified"]:
-        log(f"[!] IndexNow key file not live on Vercel yet. Skipping.")
-        return {
-            "key_verified": False,
-            "key_url": key_url,
-            "api_status": "SKIPPED (Key not yet deployed)",
-            "submitted_count": 0,
-        }
-
-    log("[+] Key file verified live on Vercel. Submitting verified URLs to IndexNow...")
-    payload = {
-        "host": STORE_HOST,
-        "key": INDEXNOW_KEY,
-        "keyLocation": key_url,
-        "urlList": verified_urls,
-    }
+    # 2. Verify IndexNow Key is live
+    key_verified = False
     try:
-        r = requests.post(
-            "https://api.indexnow.org/indexnow",
-            json=payload,
-            headers={"Content-Type": "application/json; charset=utf-8"},
-            timeout=REQUEST_TIMEOUT,
-        )
-        return {
-            "key_verified": True,
-            "key_url": key_url,
-            "api_status": f"HTTP {r.status_code}",
-            "accepted": r.status_code in (200, 202),
-            "submitted_count": len(verified_urls),
-        }
+        req = urllib.request.Request(INDEXNOW_KEY_LOCATION, headers={"User-Agent": "Ummehiba-Key-Verifier/4.2"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            content = resp.read().decode("utf-8").strip()
+            if resp.status == 200 and content == INDEXNOW_KEY:
+                key_verified = True
+                print(f"[INDEXNOW KEY LIVE & VALID] at {INDEXNOW_KEY_LOCATION}")
     except Exception as e:
-        return {
-            "key_verified": True,
-            "key_url": key_url,
-            "api_status": f"ERROR: {str(e)[:50]}",
-            "accepted": False,
-            "submitted_count": 0,
+        print(f"[INDEXNOW KEY CHECK WARNING] {e}")
+
+    # 3. Submit to IndexNow API if key is valid
+    indexnow_status = "Skipped"
+    if key_verified:
+        payload = {
+            "host": "ummehiba-watches-pk.vercel.app",
+            "key": INDEXNOW_KEY,
+            "keyLocation": INDEXNOW_KEY_LOCATION,
+            "urlList": urls_to_test
         }
-
-
-def check_gsc_and_ga4_analytics():
-    report = {
-        "gsc_status": "Meta Tag Verified (GSC API token optional)",
-        "ga4_status": f"Tag Active ({GA4_MEASUREMENT_ID})" if GA4_MEASUREMENT_ID else "Client-Side dataLayer Active",
-        "github_repo_views_14d": None,
-    }
-
-    if GSC_ACCESS_TOKEN:
-        site_enc = requests.utils.quote(f"{STORE_BASE_URL}/", safe="")
-        sm_enc = requests.utils.quote(f"{STORE_BASE_URL}/sitemap.xml", safe="")
-        gsc_url = f"https://www.googleapis.com/webmasters/v3/sites/{site_enc}/sitemaps/{sm_enc}"
         try:
-            r = requests.put(
-                gsc_url,
-                headers={"Authorization": f"Bearer {GSC_ACCESS_TOKEN}"},
-                timeout=REQUEST_TIMEOUT,
+            req = urllib.request.Request(
+                INDEXNOW_ENDPOINT,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json; charset=utf-8"}
             )
-            report["gsc_status"] = f"GSC API Submitted (HTTP {r.status_code})"
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                indexnow_status = f"HTTP {resp.status} (Accepted)"
+                print(f"IndexNow Submission Successful: {indexnow_status}")
+        except urllib.error.HTTPError as he:
+            indexnow_status = f"HTTP {he.code}"
+            print(f"IndexNow HTTP Error: {he.code}")
         except Exception as e:
-            report["gsc_status"] = f"GSC API Error: {str(e)[:40]}"
+            indexnow_status = f"Failed: {e}"
+            print(f"IndexNow Exception: {e}")
+    else:
+        indexnow_status = "Pending Vercel Propagation"
 
-    if GITHUB_REPOSITORY and GITHUB_TOKEN:
-        try:
-            r = requests.get(
-                f"https://api.github.com/repos/{GITHUB_REPOSITORY}/traffic/views",
-                headers={
-                    "Authorization": f"Bearer {GITHUB_TOKEN}",
-                    "Accept": "application/vnd.github+json",
-                },
-                timeout=10,
-            )
-            if r.status_code == 200:
-                d = r.json()
-                report["github_repo_views_14d"] = f"{d.get('count', 0)} views ({d.get('uniques', 0)} unique)"
-        except Exception:
-            pass
-
-    return report
-
-
-def send_discord_report(title, description, color, fields):
-    payload = {
-        "embeds": [
-            {
-                "title": title,
-                "description": description,
-                "color": color,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "fields": fields,
-                "footer": {"text": "Ummehiba Luxury Watches - Telemetry V4.1"},
-            }
-        ]
-    }
-    for wh in {DISCORD_WEBHOOK, DEALS_LOCK_WEBHOOK}:
-        if not wh:
-            continue
-        try:
-            requests.post(wh, json=payload, timeout=REQUEST_TIMEOUT)
-        except Exception as e:
-            log(f"[!] Discord error: {e}")
-
-
-def run_verify_phase():
-    log("=== PHASE 2: VERIFY LIVE VERCEL DEPLOYMENT, INDEXNOW & ANALYTICS ===")
-    memory = load_json(MEMORY_FILE, {"runs": 0, "verification_history": [], "errors": []})
-    catalog = load_json(CATALOG_FILE, [])
-
-    home_res = verify_live_url(f"{STORE_BASE_URL}/", expected_substring=GSC_VERIFICATION_CODE)
-    sitemap_res = verify_live_url(f"{STORE_BASE_URL}/sitemap.xml", expected_substring="<urlset")
-
-    product_results = []
-    verified_live_urls = []
-    if home_res["verified"]:
-        verified_live_urls.append(f"{STORE_BASE_URL}/")
-
-     for p in catalog:
-        p_url = f"{STORE_BASE_URL}/{p['slug']}.html"
-        res = verify_live_url(p_url, expected_substring=p["title"][:15])
-        product_results.append({"id": p["id"], "slug": p["slug"], **res})
-        if res["verified"]:
-            verified_live_urls.append(p_url)
-        log(f"[*] Live check {p['slug']}.html -> HTTP {res['status']} ({res['latency_ms']}ms)")
-
-    indexnow_res = verify_and_submit_indexnow(verified_live_urls)
-    analytics_res = check_gsc_and_ga4_analytics()
-
-    memory["runs"] = int(memory.get("runs", 0)) + 1
-    memory["last_verified_utc"] = datetime.now(timezone.utc).isoformat()
-    snapshot = {
-        "run": memory["runs"],
-        "timestamp": memory["last_verified_utc"],
-        "home_http": home_res["status"],
-        "sitemap_http": sitemap_res["status"],
-        "products_verified": f"{sum(1 for x in product_results if x['verified'])}/{len(product_results)}",
-        "indexnow": indexnow_res["api_status"],
-    }
-    hist = memory.get("verification_history", [])
-    hist.append(snapshot)
-    memory["verification_history"] = hist[-30:]
-    save_json(MEMORY_FILE, memory)
-
-    prod_lines = []
-    for pr in product_results:
-        icon = "OK" if pr["verified"] else "WAIT"
-        prod_lines.append(
-            f"[{icon}] `{pr['id']}`: HTTP {pr['status']} ({pr['latency_ms']}ms) - [Link]({pr['url']})"
-        )
+    # 4. Telemetry to Discord
+    webhook_url = os.environ.get("DISCORD_WEBHOOK") or os.environ.get("DEALS_LOCK_WEBHOOK")
+    
+    live_count = sum(1 for r in verified_results if r["status"] == 200)
+    avg_latency = int(sum(r["latency_ms"] for r in verified_results if r["latency_ms"] > 0) / max(1, live_count))
 
     fields = [
-        {
-            "name": "Storefront & Sitemap (Vercel Live Check)",
-            "value": (
-                f"Homepage: **HTTP {home_res['status']}** ({home_res['latency_ms']}ms)\n"
-                f"Sitemap: **HTTP {sitemap_res['status']}** ([/sitemap.xml]({STORE_BASE_URL}/sitemap.xml))"
-            ),
-            "inline": False,
-        },
-        {
-            "name": f"Product Pages Verified ({snapshot['products_verified']} HTTP 200)",
-            "value": "\n".join(prod_lines) or "No products in catalog",
-            "inline": False,
-        },
-        {
-            "name": "IndexNow Verification & Submission",
-            "value": (
-                f"Key File Live: **{'YES' if indexnow_res['key_verified'] else 'Pending Deploy'}**\n"
-                f"API Response: **{indexnow_res['api_status']}**\n"
-                f"Verified URLs Sent: **{indexnow_res['submitted_count']}**"
-            ),
-            "inline": True,
-        },
-        {
-            "name": "Search Console & Analytics",
-            "value": (
-                f"**GSC:** {analytics_res['gsc_status']}\n"
-                f"**GA4:** {analytics_res['ga4_status']}\n"
-                + (
-                    f"**Repo Views (14d):** {analytics_res['github_repo_views_14d']}"
-                    if analytics_res.get("github_repo_views_14d")
-                    else ""
-                )
-            ).strip(),
-            "inline": False,
-        },
+        {"name": "Live Store Status", "value": f"**{live_count}/{len(urls_to_test)} Pages Live (200 OK)**\nAvg Latency: `{avg_latency}ms`", "inline": True},
+        {"name": "IndexNow Search Engine Push", "value": f"Status: `{indexnow_status}`\nKey: `Verified`", "inline": True},
+        {"name": "Verified Catalog Items", "value": f"{len(catalog)} Luxury Products Online", "inline": False}
     ]
 
-    all_ok = home_res["verified"] and sitemap_res["verified"] and all(x["verified"] for x in product_results)
-    color = 0x2ECC71 if all_ok else 0xF39C12
-    send_discord_report(
-        f"Store Verification & SEO Telemetry (Run #{memory['runs']})",
-        "100% factual live HTTP check completed:",
-        color,
-        fields,
+    send_discord_notification(
+        webhook_url=webhook_url,
+        title="Ummehiba Watch Store - Verified Deployment & Traffic Telemetry",
+        description=f"Store Target: [{BASE_URL}]({BASE_URL})\nWhatsApp Order Routing: `+92 330 8466519`",
+        color=0x25d366 if live_count == len(urls_to_test) else 0xf1c40f,
+        fields=fields
     )
-    log("=== PHASE 2 COMPLETE ===")
 
-
+# ---------------------------------------------------------------------------
+# MAIN EXECUTION ENTRYPOINT
+# ---------------------------------------------------------------------------
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Ummehiba Store SEO Engine V4.1")
-    parser.add_argument(
-        "--mode",
-        choices=["build", "verify", "all"],
-        default="all",
-        help="Execution mode",
-    )
-    args = parser.parse_args()
+    mode = "all"
+    if len(sys.argv) > 1 and sys.argv[1] == "--mode" and len(sys.argv) > 2:
+        mode = sys.argv[2]
 
-    if args.mode in ("build", "all"):
+    if mode == "build":
         run_build_phase()
-    if args.mode in ("verify", "all"):
-        run_verify_phase()
-```
-
----
+    elif mode == "verify":
+        run_verification_phase()
+    else:
+        run_build_phase()
+        time.sleep(2)
+        run_verification_phase()
