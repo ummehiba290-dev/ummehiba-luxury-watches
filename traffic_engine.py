@@ -1,18 +1,3 @@
-"""
-================================================================================
-UMMEHIBA LUXURY WATCHES - VERIFIED SEO, DEPLOYMENT & ANALYTICS ENGINE (V4.0)
-================================================================================
-Fixes Implemented:
-1. No fake reviews (AggregateRating removed) & no unverified marketing claims.
-2. Deprecated Google/Bing sitemap ping endpoints removed completely.
-3. Strict HTML escaping (html.escape) & valid JSON-LD serialization (json.dumps).
-4. Zero doorway/duplicate city spam pages; SHA-256 content hash deduplication.
-5. Two-phase execution (--mode build & --mode verify) to verify live Vercel HTTP 200.
-6. Real IndexNow key file verification on live domain before submitting URLs.
-7. Google Search Console API + GA4 Measurement & Data API integration.
-8. 100% factual Discord reports (real latency, HTTP status, verified endpoints).
-================================================================================
-"""
 import os
 import sys
 import re
@@ -24,7 +9,6 @@ import argparse
 from datetime import datetime, timezone
 import requests
 
-# ---------------- CONFIGURATION ----------------
 STORE_BASE_URL = "https://ummehiba-watches-pk.vercel.app"
 STORE_HOST = "ummehiba-watches-pk.vercel.app"
 WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "923308466519").strip() or "923308466519"
@@ -1044,9 +1028,9 @@ def run_verify_phase() -> None:
 
     prod_lines = []
     for pr in product_results:
-        icon = "✅" if pr["verified"] else "⚠️"
+        icon = "OK" if pr["verified"] else "WARN"
         prod_lines.append(
-            f"{icon} `{pr['id']}`: HTTP {pr['status']} ({pr['latency_ms']}ms) — [Link]({pr['url']})"
+            f"[{icon}] `{pr['id']}`: HTTP {pr['status']} ({pr['latency_ms']}ms) - [Link]({pr['url']})"
         )
 
     fields = [
