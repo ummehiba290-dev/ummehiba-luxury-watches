@@ -11,7 +11,6 @@ on:
       - 'catalog.json'
       - 'traffic_engine.py'
 
-# Is se GitHub Actions ko repository me files save karne ki mukammal ijazat mil jati hai (Exit 128 Fix)
 permissions:
   contents: write
 
@@ -25,7 +24,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Python Runtime (3.11)
         uses: actions/setup-python@v5
@@ -37,7 +35,6 @@ jobs:
           BASE_URL: https://ummehiba-watches-pk.vercel.app
           WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
           GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE || 'RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo' }}
-          GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID || 'G-W123456789' }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || 'ummehiba8f3a9c2e2025verified' }}
         run: |
           python traffic_engine.py --mode build
@@ -48,18 +45,18 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add catalog.json index.html *.html sitemap.xml robots.txt *.txt traffic_memory.json || true
           if git diff --staged --quiet; then
-            echo "No structural changes detected. Skipping push."
+            echo "No changes to commit."
           else
             git commit -m "Auto-Deploy: Verified Watches & SEO sync [skip ci]"
             git push origin main
           fi
 
-      - name: Run Verification Phase
+      - name: Run Verification & Dispatch Discord Telemetry
         env:
           BASE_URL: https://ummehiba-watches-pk.vercel.app
           WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
           GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE || 'RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo' }}
-          GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID || 'G-W123456789' }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || 'ummehiba8f3a9c2e2025verified' }}
+          DISCORD_BOSS_WEBHOOK: ${{ secrets.DISCORD_BOSS_WEBHOOK || secrets.DEALS_LOCK_WEBHOOK || secrets.DISCORD_WEBHOOK }}
         run: |
           python traffic_engine.py --mode verify
