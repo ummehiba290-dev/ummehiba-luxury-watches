@@ -10,17 +10,17 @@
     "wholesale_cost": 2100,
     "profit_margin": 1899,
     "stock": 15,
-    "image_url": "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=80",
+    "image_url": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80",
     "features": [
-      "Self-Winding Mechanical Movement (Zero Battery Dependency)",
+      "Self-Winding Mechanical Movement (No Battery Required)",
       "Exhibition Skeleton Dial with Visible Mechanical Gears",
       "Hardened Mineral Crystal Glass",
-      "Solid Stainless Steel Link Bracelet with Deployment Clasp",
-      "3 ATM Splash Resistance for Daily Routine Wear",
-      "Standard Protective Watch Box Included",
-      "Cash on Delivery Available Across Major Pakistan Cities"
+      "Solid Stainless Steel Link Bracelet",
+      "3 ATM Splash Resistance for Daily Wear",
+      "Free Protective Watch Box Included",
+      "Cash on Delivery Across Pakistan"
     ],
-    "description": "Royal Skeleton Automatic Mechanical Gents Watch. Features an open-heart mechanical exhibition dial, self-winding rotor mechanism, stainless steel link strap, and Cash on Delivery with standard inspection."
+    "description": "Royal Skeleton Automatic Mechanical Gents Watch with exhibition dial and steel strap."
   },
   {
     "id": "W-02",
@@ -43,7 +43,7 @@
       "Lightweight Daily Lifestyle Wear",
       "Cash on Delivery via Domestic Couriers"
     ],
-    "description": "Starry Sky Magnetic Quartz Watch for Ladies. Shimmering dial face paired with an adjustable magnetic Milanese mesh strap. Available with Cash on Delivery nationwide."
+    "description": "Starry Sky Magnetic Quartz Watch for Ladies with shimmering dial and mesh band."
   },
   {
     "id": "W-03",
@@ -56,7 +56,7 @@
     "wholesale_cost": 1550,
     "profit_margin": 1449,
     "stock": 12,
-    "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+    "image_url": "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=800&q=80",
     "features": [
       "Dual Analog and Backlit Digital Timekeeping",
       "Integrated Stopwatch, Daily Alarm, and Date Display",
@@ -66,7 +66,7 @@
       "Sport & Outdoor Everyday Construction",
       "Nationwide Cash on Delivery"
     ],
-    "description": "Naviforce Master Dual-Time Sports Chronograph. Features dual digital/analog displays, functional stopwatch, night backlight, and silicone sports band with Cash on Delivery."
+    "description": "Naviforce Master Dual-Time Sports Chronograph with stopwatch and backlight."
   },
   {
     "id": "W-04",
@@ -79,7 +79,7 @@
     "wholesale_cost": 2400,
     "profit_margin": 2099,
     "stock": 8,
-    "image_url": "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=80",
+    "image_url": "https://images.unsplash.com/photo-1547996160-71dfabbce5ed?auto=format&fit=crop&w=800&q=80",
     "features": [
       "Matching 2-Piece Set (1 Gents Watch + 1 Ladies Watch)",
       "Classic Clean White Dials with Roman Hour Markers",
@@ -89,7 +89,7 @@
       "Ideal Gift for Weddings, Anniversaries & Special Occasions",
       "Cash on Delivery Across Pakistan"
     ],
-    "description": "Executive Two-Tone Couple Watch Set. Pair of matching classic quartz wristwatches presented in a dual gift box with nationwide Cash on Delivery."
+    "description": "Executive Two-Tone Couple Watch Set in dual presentation gift box."
   },
   {
     "id": "W-05",
@@ -102,7 +102,7 @@
     "wholesale_cost": 1150,
     "profit_margin": 1349,
     "stock": 18,
-    "image_url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80",
+    "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80",
     "features": [
       "Ultra-Slim 8mm Profile for Lightweight Wrist Feel",
       "All-Black Matte Coated Stainless Alloy Case",
@@ -112,6 +112,6 @@
       "Versatile Formal & Casual Design",
       "Cash on Delivery Available Nationwide"
     ],
-    "description": "Matte Jet-Black Ultra-Slim Minimalist Wristwatch. Clean dial design, 8mm slim profile, black stainless steel mesh band, and Cash on Delivery across Pakistan."
+    "description": "Matte Jet-Black Ultra-Slim Minimalist Wristwatch with black steel mesh strap."
   }
 ]
