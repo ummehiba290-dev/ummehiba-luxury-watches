@@ -1,62 +1,60 @@
-name: "Store Engine - Build, Deploy & Live Verify"
+name: Autonomous Store Engine, SEO & Traffic Telemetry
 
 on:
   schedule:
-    - cron: '0 */6 * * *'  # Har 6 ghante baad auto-run
-  workflow_dispatch:        # Manual "Run workflow" button
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
   push:
     branches:
       - main
-
-permissions:
-  contents: write
+    paths:
+      - 'catalog.json'
+      - 'traffic_engine.py'
 
 jobs:
-  build-deploy-verify:
+  build-and-verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout Code Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup Python 3.11
+      - name: Setup Python Runtime (3.11)
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: ''
 
-      - name: "Phase 1: Build Pages & SEO Assets"
+      - name: Run Build Phase
         env:
-          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
-          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER }}
-          GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID }}
+          BASE_URL: https://ummehiba-watches-pk.vercel.app
+          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
+          GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE || 'RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo' }}
+          GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID || 'G-W123456789' }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || 'ummehiba8f3a9c2e2025verified' }}
         run: |
           python traffic_engine.py --mode build
 
-      - name: Commit and Push Generated Files
+      - name: Commit and Push Static Artifacts
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html product-*.html sitemap.xml robots.txt traffic_memory.json ummehiba8f3a9c2e2025verified.txt catalog.json || true
+          git config --global user.name "Ummehiba Engine Bot"
+          git config --global user.email "bot@ummehiba.internal"
+          git add catalog.json index.html *.html sitemap.xml robots.txt *.txt traffic_memory.json || true
           if git diff --staged --quiet; then
-            echo "No file changes detected. Skipping commit."
+            echo "No changes to commit."
           else
-            git commit -m "Auto-build: Verified store pages, sitemap & IndexNow key [skip ci]"
-            git push origin main || echo "Git push skipped."
+            git commit -m "Auto-Deploy: Verified Watches & SEO sync [skip ci]"
+            git push origin main
           fi
 
-      - name: "Wait for Vercel Live Deployment"
-        run: |
-          echo "Vercel auto-deploy ka 25 seconds intezar..."
-          sleep 25
-
-      - name: "Phase 2: Live Verification, IndexNow & Telemetry"
+      - name: Run Verification Phase
         env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          DEALS_LOCK_WEBHOOK: ${{ secrets.DEALS_LOCK_WEBHOOK }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_URL: https://ummehiba-watches-pk.vercel.app
+          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
+          GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE || 'RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo' }}
+          GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID || 'G-W123456789' }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || 'ummehiba8f3a9c2e2025verified' }}
         run: |
           python traffic_engine.py --mode verify
