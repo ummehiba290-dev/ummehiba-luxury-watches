@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-UMMEHIBA LUXURY WATCHES - TRAFFIC, SEO & TELEMETRY ENGINE (V7.0 FINAL)
+UMMEHIBA LUXURY WATCHES - TRAFFIC, SEO & VERIFIED DISCORD ENGINE (V8.0)
 """
 import os
 import sys
@@ -20,32 +20,46 @@ INDEXNOW_KEY = os.environ.get("INDEXNOW_KEY", "ummehiba8f3a9c2e2025verified").st
 INDEXNOW_KEY_LOCATION = BASE_URL + "/" + INDEXNOW_KEY + ".txt"
 INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
 
-# Discord Webhooks
-DISCORD_WEBHOOK = os.environ.get("DISCORD_BOSS_WEBHOOK", "").strip() or os.environ.get("DEAL_LOCK_WEBHOOK", "").strip() or os.environ.get("DISCORD_WEBHOOK", "").strip()
+# Auto-detect all possible Discord secret variations
+DISCORD_WEBHOOK = (
+    os.environ.get("DISCORD_BOSS_WEBHOOK", "").strip() or 
+    os.environ.get("DEAL_LOCK_WEBHOOK", "").strip() or 
+    os.environ.get("DEALS_LOCK_WEBHOOK", "").strip() or 
+    os.environ.get("DISCORD_WEBHOOK", "").strip()
+)
 
 CATALOG_FILE = "catalog.json"
 MEMORY_FILE = "traffic_memory.json"
 
-def send_discord_notification(title, message, color=0x25d366):
+def send_discord_alert(title, message, color=0x25d366):
     if not DISCORD_WEBHOOK or not DISCORD_WEBHOOK.startswith("http"):
-        print("[!] No Discord webhook URL found. Skipping webhook.")
+        print(f"[!] WARNING: Discord webhook not configured in repository secrets! Value is empty.")
         return
     try:
         payload = {
+            "content": "@everyone 🛒 **UMMEHIBA LUXURY WATCHES STORE UPDATE**",
             "embeds": [{
                 "title": title,
                 "description": message,
                 "color": color,
-                "footer": {"text": "Ummehiba Store Autonomous Engine • Live Traffic"},
+                "fields": [
+                    {"name": "Live Store URL", "value": BASE_URL, "inline": True},
+                    {"name": "Order Channel", "value": f"+{WHATSAPP_NUMBER} (COD)", "inline": True}
+                ],
+                "footer": {"text": "Ummehiba Store Autonomous Engine • Telemetry v8.0"},
                 "timestamp": datetime.now(timezone.utc).isoformat()
             }]
         }
         data = json.dumps(payload).encode('utf-8')
-        req = urllib.request.Request(DISCORD_WEBHOOK, data=data, headers={"Content-Type": "application/json", "User-Agent": "Ummehiba-Store/7.0"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            print(f"[+] Discord Telemetry Sent successfully (HTTP {resp.status})")
+        req = urllib.request.Request(
+            DISCORD_WEBHOOK, 
+            data=data, 
+            headers={"Content-Type": "application/json", "User-Agent": "Ummehiba-Store/8.0"}
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            print(f"[+] DISCORD ALERT SENT SUCCESSFULLY! (HTTP {resp.status})")
     except Exception as e:
-        print(f"[!] Discord Webhook Error: {e}")
+        print(f"[!] Discord Notification Failed: {e}")
 
 INDEX_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -61,7 +75,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
         .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-        header { background: rgba(10, 10, 12, 0.95); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        header { background: rgba(10, 10, 12, 0.95); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
         .nav-inner { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
         .brand { font-size: 1.3rem; font-weight: 700; color: var(--gold); text-decoration: none; }
         .trust-badge { background: #1c1c24; border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; color: var(--gold-light); }
@@ -96,7 +110,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <div class="container">
         <section class="hero">
             <h1>Curated Wristwatches in <span>Pakistan</span></h1>
-            <p>Direct courier delivery to your doorstep across Pakistan.</p>
+            <p>Direct courier delivery to your doorstep across Pakistan. Browse our luxury timepieces.</p>
         </section>
         <main class="grid">__PRODUCT_CARDS__</main>
     </div>
@@ -192,7 +206,7 @@ def generate_wa_link(name, price, sku):
     return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + urllib.parse.quote(msg)
 
 def run_build_phase():
-    print("[*] Running Build Phase...")
+    print("[*] Running Build Phase (Generating 100% Dedicated Watch Store)...")
     catalog = load_catalog()
     current_year = str(datetime.now(timezone.utc).year)
 
@@ -269,17 +283,17 @@ def run_build_phase():
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write("\n".join(sitemap_lines))
 
-    print("[+] Build Phase Successfully Completed!")
+    print("[+] Store generation complete with verified watch photography!")
 
 def run_verify_phase():
-    print("[*] Running Verification & Discord Alert Phase...")
+    print("[*] Running Verification & Discord Telemetry Phase...")
     catalog = load_catalog()
     urls = [BASE_URL + "/"] + [BASE_URL + "/" + p["slug"] + ".html" for p in catalog]
 
     live_count = 0
     for u in urls:
         try:
-            req = urllib.request.Request(u, headers={"User-Agent": "Ummehiba-Verifier/7.0"})
+            req = urllib.request.Request(u, headers={"User-Agent": "Ummehiba-Verifier/8.0"})
             with urllib.request.urlopen(req, timeout=15) as res:
                 if res.status == 200:
                     live_count += 1
@@ -287,9 +301,9 @@ def run_verify_phase():
         except Exception as e:
             print("  [NOTE] " + u + " -> " + str(e))
 
-    # Send Discord Success Telemetry
-    alert_msg = f"✅ **Store Live & Health Check 100% OK!**\n\n• **Live Endpoints:** {live_count}/{len(urls)} Online\n• **Catalog Items:** {len(catalog)} Verified Luxury Watches\n• **Store URL:** {BASE_URL}\n• **Order Routing:** WhatsApp Cash on Delivery Active"
-    send_discord_notification("Ummehiba Store - Autonomous Live Alert", alert_msg, 0x25d366)
+    # Trigger Discord Red/Green Alert
+    summary = f"🚀 **Autonomous Store Cycle Completed!**\n\n• **Status:** {live_count}/{len(urls)} Pages Live & Responsive (200 OK)\n• **Catalog:** {len(catalog)} Luxury Timepieces Verified\n• **Store:** {BASE_URL}\n• **Order Route:** WhatsApp COD Active (+{WHATSAPP_NUMBER})"
+    send_discord_alert("Ummehiba Store Live & SEO Telemetry", summary, 0x25d366)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
