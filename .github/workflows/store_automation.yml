@@ -1,31 +1,20 @@
-name: Autonomous Store Traffic & SEO Engine V4.0
+name: "Store Engine - Build, Deploy & Live Verify"
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
-  workflow_dispatch:
+    - cron: '0 */6 * * *'  # Har 6 ghante baad auto-run
+  workflow_dispatch:        # Manual "Run workflow" button
+  push:
+    branches:
+      - main
 
 permissions:
   contents: write
 
-concurrency:
-  group: store-traffic-engine-v4
-  cancel-in-progress: true
-
 jobs:
   build-deploy-verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    env:
-      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-      DEALS_LOCK_WEBHOOK: ${{ secrets.DEALS_LOCK_WEBHOOK }}
-      GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
-      WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER }}
-      GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID }}
-      GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
-      GA4_ACCESS_TOKEN: ${{ secrets.GA4_ACCESS_TOKEN }}
-      GSC_ACCESS_TOKEN: ${{ secrets.GSC_ACCESS_TOKEN }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    timeout-minutes: 10
 
     steps:
       - name: Checkout Repository
@@ -37,50 +26,37 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: ''
 
-      - name: Install Dependencies
+      - name: "Phase 1: Build Pages & SEO Assets"
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER }}
+          GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID }}
         run: |
-          python -m pip install --upgrade pip
-          pip install requests
+          python traffic_engine.py --mode build
 
-      - name: Phase 1 - Build Storefront, Product Pages, Sitemap & IndexNow Key
-        run: python traffic_engine.py --mode build
-
-      - name: Commit & Push Updated Pages to Trigger Vercel Deployment
+      - name: Commit and Push Generated Files
         run: |
-          git config --global user.name "Ummehiba-Store-Bot"
-          git config --global user.email "bot@ummehiba-watches.com"
-          git add -A
-          if [ -n "$(git status --porcelain)" ]; then
-            git commit -m "chore(seo): sync product pages, sitemap & indexnow key [skip ci]"
-            git pull --rebase --autostash origin main
-            git push origin main
-            echo "Changes pushed to main. Waiting 25s for Vercel deployment to go live..."
-            sleep 25
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html product-*.html sitemap.xml robots.txt traffic_memory.json ummehiba8f3a9c2e2025verified.txt catalog.json || true
+          if git diff --staged --quiet; then
+            echo "No file changes detected. Skipping commit."
           else
-            echo "No HTML or sitemap changes needed this cycle."
+            git commit -m "Auto-build: Verified store pages, sitemap & IndexNow key [skip ci]"
+            git push origin main || echo "Git push skipped."
           fi
 
-      - name: Phase 2 - Verify Live Vercel URLs, IndexNow Key & Analytics
-        run: python traffic_engine.py --mode verify
-
-      - name: Persist Verification Telemetry Memory
+      - name: "Wait for Vercel Live Deployment"
         run: |
-          git add traffic_memory.json
-          if [ -n "$(git status --porcelain)" ]; then
-            git commit -m "chore(telemetry): record live verification metrics [skip ci]"
-            git pull --rebase --autostash origin main
-            git push origin main
-          fi
+          echo "Vercel auto-deploy ka 25 seconds intezar..."
+          sleep 25
 
-      - name: Send Failure Alert to Discord on Crash
-        if: failure()
+      - name: "Phase 2: Live Verification, IndexNow & Telemetry"
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DEALS_LOCK_WEBHOOK: ${{ secrets.DEALS_LOCK_WEBHOOK }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python -c '
-          import os, requests
-          wh = os.getenv("DISCORD_WEBHOOK") or os.getenv("DEALS_LOCK_WEBHOOK")
-          if wh:
-              requests.post(wh, json={
-                  "content": "🚨 **STORE SEO WORKFLOW FAILED!** Check GitHub Actions logs for details."
-              }, timeout=10)
-          '
+          python traffic_engine.py --mode verify
