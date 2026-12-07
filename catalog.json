@@ -1,57 +1,72 @@
 [
   {
     "id": "W-01",
-    "title": "👑 Royal Skeleton Automatic Mechanical Watch (Gents)",
+    "sku": "UMH-W01",
+    "title": "Royal Skeleton Automatic Mechanical Watch (Gents)",
+    "slug": "product-w-01-royal-skeleton-automatic-mechanical-watch-gents",
     "category": "Men Luxury",
     "sale_price": 3999,
+    "old_price": 6999,
     "wholesale_cost": 1750,
     "profit": 2249,
-    "features": "Transparent mechanical body, self-winding automatic movement, heavy stainless steel chain, luminous night glow dials.",
-    "image_url": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80",
-    "badge": "BESTSELLER 🔥"
+    "features": "Transparent mechanical body, self-winding automatic movement, heavy stainless steel chain, luminous night glow hands.",
+    "image_url": "https://images.pexels.com/photos/190819/pexels-photo-190819.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "badge": "BESTSELLER"
   },
   {
     "id": "W-02",
-    "title": "💎 Starry Sky Magnetic Diamond Quartz (Ladies)",
+    "sku": "UMH-W02",
+    "title": "Starry Sky Magnetic Diamond Quartz Watch (Ladies)",
+    "slug": "product-w-02-starry-sky-magnetic-diamond-quartz-ladies",
     "category": "Women Luxury",
     "sale_price": 1999,
+    "old_price": 3800,
     "wholesale_cost": 750,
     "profit": 1249,
-    "features": "Rose Gold & Purple shimmer starry dial, diamond cut faceted glass, auto-fit magnetic strap. Free Velvet Box Included.",
-    "image_url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80",
-    "badge": "LADIES CHOICE 💖"
+    "features": "Rose gold and purple shimmer starry dial, diamond-cut faceted mineral glass, adjustable magnetic mesh strap, gift box included.",
+    "image_url": "https://images.pexels.com/photos/277390/pexels-photo-277390.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "badge": "LADIES CHOICE"
   },
   {
     "id": "W-03",
-    "title": "🏎️ Naviforce Master Chronograph Dual-Time (Gents)",
-    "category": "Men Sports / Casual",
+    "sku": "UMH-W03",
+    "title": "Naviforce Master Chronograph Dual-Time Watch (Gents)",
+    "slug": "product-w-03-naviforce-master-chronograph-dual-time-gents",
+    "category": "Men Sports",
     "sale_price": 2999,
+    "old_price": 5500,
     "wholesale_cost": 1300,
     "profit": 1699,
-    "features": "Heavy shockproof metallic casing, dual timezone display, working alarm, stopwatch & LED night light.",
-    "image_url": "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=800&q=80",
-    "badge": "HEAVY SPORTS 🏎️"
+    "features": "Shock-resistant metallic casing, analog and digital dual timezone display, daily alarm, stopwatch, and LED backlight.",
+    "image_url": "https://images.pexels.com/photos/280250/pexels-photo-280250.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "badge": "HEAVY SPORTS"
   },
   {
     "id": "W-04",
-    "title": "💍 Royal Couple Watch Gift Set (His & Hers Pair)",
-    "category": "Couple / Wedding Gift",
+    "sku": "UMH-W04",
+    "title": "Royal Couple Watch Gift Set (His & Hers Pair)",
+    "slug": "product-w-04-royal-couple-watch-gift-set-his-hers-pair",
+    "category": "Couple Gift Set",
     "sale_price": 4499,
+    "old_price": 8500,
     "wholesale_cost": 2100,
     "profit": 2399,
-    "features": "Two-Tone Gold & Silver Stainless Steel matching pair for husband & wife. Double luxury gift box included.",
-    "image_url": "https://images.unsplash.com/photo-1513094735237-8f2714d57c13?auto=format&fit=crop&w=800&q=80",
-    "badge": "WEDDING GIFT 🎁"
+    "features": "Two-tone gold and silver stainless steel matching pair (Gents + Ladies). Includes presentation gift box for weddings and anniversaries.",
+    "image_url": "https://images.pexels.com/photos/1697214/pexels-photo-1697214.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "badge": "COUPLE SET"
   },
   {
     "id": "W-05",
-    "title": "🖤 Matte Jet-Black Ultra-Slim Minimalist (Gents)",
+    "sku": "UMH-W05",
+    "title": "Matte Jet-Black Ultra-Slim Minimalist Watch (Gents)",
+    "slug": "product-w-05-matte-jet-black-ultra-slim-minimalist-gents",
     "category": "Men Executive",
     "sale_price": 2499,
+    "old_price": 4500,
     "wholesale_cost": 950,
     "profit": 1549,
-    "features": "All-black stealth matte finish, scratch-resistant sapphire coated crystal, breathable stainless mesh strap.",
-    "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
-    "badge": "EXECUTIVE SLIM ✨"
+    "features": "All-black matte case finish, scratch-resistant mineral crystal, breathable stainless steel mesh strap, slim profile.",
+    "image_url": "https://images.pexels.com/photos/2113994/pexels-photo-2113994.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "badge": "EXECUTIVE SLIM"
   }
 ]
