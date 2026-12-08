@@ -89,7 +89,7 @@ def generate_seo_article():
         return None, None
 
 def ping_search_engines(new_url):
-    """Pings Google and Bing IndexNow to immediately crawl the new page"""
+    """Submit a new page to IndexNow when configured; indexing is not guaranteed"""
     print(f"[*] Submitting new URL for discovery: {new_url}")
     indexnow_key = os.getenv("INDEXNOW_KEY", "").strip()
     if not indexnow_key:
@@ -114,7 +114,7 @@ def ping_search_engines(new_url):
         res = requests.post("https://api.indexnow.org/indexnow", json=indexnow_payload, timeout=10)
         print(f"[*] IndexNow submission response: HTTP {res.status_code}. Indexing is not guaranteed.")
     except Exception as e:
-        print(f"[!] IndexNow submission failed ({type(e).__name__}).
+        print(f"[!] IndexNow submission failed ({type(e).__name__}).")
 
 def notify_discord(target_kw, page_url):
     """Alerts your Discord when a new traffic magnet page is indexed"""
@@ -129,7 +129,7 @@ def notify_discord(target_kw, page_url):
     try:
         requests.post(DISCORD_WEBHOOK, json=payload, timeout=10)
     except Exception as e:
-        print(f"[!] Discord notification failed ({type(e).__name__}).
+        print(f"[!] Discord notification failed ({type(e).__name__}).")
 
 if __name__ == "__main__":
     slug, html = generate_seo_article()
