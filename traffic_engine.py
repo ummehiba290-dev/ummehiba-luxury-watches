@@ -268,10 +268,10 @@ def run_build_phase():
             "image": [p["image_url"]],
             "offers": {"@type": "Offer", "url": canonical, "priceCurrency": "PKR",
                        "price": str(p["price"]),
-                       "availability": "https://schema.org/InStock" if p["stock"] > 0 else "https://schema.org/PreOrder"}
+                       "availability": "https://schema.org/InStock" if p["stock"] > 0 else "https://schema.org/OutOfStock"}
         }
         p_page = p_page.replace("__PRODUCT_JSONLD__", json.dumps(product_schema, ensure_ascii=False).replace("<", "\\u003c"))
-        p_page = p_page.replace("__STOCK_STATUS__", "Availability confirmed on WhatsApp")
+        p_page = p_page.replace("__STOCK_STATUS__", "In stock" if p["stock"] > 0 else "Availability must be confirmed on WhatsApp")
         p_page = p_page.replace("__PRODUCT_IMAGE__", html.escape(p["image_url"], quote=True))
         p_page = p_page.replace("__PRODUCT_SKU__", html.escape(p["sku"]))
         p_page = p_page.replace("__PRODUCT_CAT__", html.escape(p["category"]))
