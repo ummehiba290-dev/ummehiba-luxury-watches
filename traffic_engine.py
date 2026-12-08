@@ -44,7 +44,7 @@ def send_discord_alert(title, message, color=0x25d366):
                 "color": color,
                 "fields": [
                     {"name": "Live Store URL", "value": BASE_URL, "inline": True},
-                    {"name": "Order Channel", "value": f"+{WHATSAPP_NUMBER} (COD)", "inline": True}
+                    {"name": "Order Channel", "value": f"+{WHATSAPP_NUMBER} (WhatsApp enquiries)", "inline": True}
                 ],
                 "footer": {"text": "Ummehiba Store Autonomous Engine • Telemetry v8.0"},
                 "timestamp": datetime.now(timezone.utc).isoformat()
@@ -183,7 +183,7 @@ PRODUCT_PAGE_TEMPLATE = """<!DOCTYPE html>
                     <div class="stock-status">__STOCK_STATUS__</div>
                 </div>
                 <ul class="features-list">__FEATURES_HTML__</ul>
-                <a href="__WHATSAPP_LINK__" class="whatsapp-cta" target="_blank">Order on WhatsApp (Cash on Delivery)</a>
+                <a href="__WHATSAPP_LINK__" class="whatsapp-cta" target="_blank">Order on WhatsApp (confirm availability)</a>
             </div>
         </main>
     </div>
@@ -229,7 +229,7 @@ def load_catalog():
     return data
 
 def generate_wa_link(name, price, sku):
-    msg = "Assalam o Alaikum! Mujhe ye watch Cash on Delivery par order karni hai:\n\n*Product:* " + name + "\n*SKU:* " + sku + "\n*Price:* Rs. " + f"{price:,}" + "\n\nDelivery Details:\nName:\nPhone:\nComplete Address:\nCity:"
+    msg = "Assalam o Alaikum! Mujhe ye watch order enquiry bhejni hai:\n\n*Product:* " + name + "\n*SKU:* " + sku + "\n*Price:* Rs. " + f"{price:,}" + "\n\nDelivery Details:\nName:\nPhone:\nComplete Address:\nCity:"
     return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + urllib.parse.quote(msg)
 
 def run_build_phase():
@@ -268,10 +268,10 @@ def run_build_phase():
             "image": [p["image_url"]],
             "offers": {"@type": "Offer", "url": canonical, "priceCurrency": "PKR",
                        "price": str(p["price"]),
-                       "availability": "https://schema.org/InStock" if p["stock"] > 0 else "https://schema.org/OutOfStock"}
+                       "availability": "https://schema.org/InStock" if p["stock"] > 0 else "https://schema.org/PreOrder"}
         }
         p_page = p_page.replace("__PRODUCT_JSONLD__", json.dumps(product_schema, ensure_ascii=False).replace("<", "\\u003c"))
-        p_page = p_page.replace("__STOCK_STATUS__", "● In Stock (Cash on Delivery Available)" if p["stock"] > 0 else "● Currently Out of Stock")
+        p_page = p_page.replace("__STOCK_STATUS__", "Availability confirmed on WhatsApp")
         p_page = p_page.replace("__PRODUCT_IMAGE__", html.escape(p["image_url"], quote=True))
         p_page = p_page.replace("__PRODUCT_SKU__", html.escape(p["sku"]))
         p_page = p_page.replace("__PRODUCT_CAT__", html.escape(p["category"]))
@@ -309,8 +309,9 @@ def run_build_phase():
     idx_page = idx_page.replace("__WHATSAPP_NUMBER__", html.escape(WHATSAPP_NUMBER))
     idx_page = idx_page.replace("__YEAR__", current_year)
 
-    with open("index.html", "w", encoding="utf-8") as f:
-        f.write(idx_page)
+    if not os.path.exists("index.html"):
+        with open("index.html", "w", encoding="utf-8") as f:
+            f.write(idx_page)
 
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     sitemap_lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -340,7 +341,7 @@ def run_verify_phase():
             print("  [NOTE] " + u + " -> " + str(e))
 
     # Trigger Discord Red/Green Alert
-    summary = f"🚀 **Autonomous Store Cycle Completed!**\n\n• **Status:** {live_count}/{len(urls)} Pages Live & Responsive (200 OK)\n• **Catalog:** {len(catalog)} Luxury Timepieces Verified\n• **Store:** {BASE_URL}\n• **Order Route:** WhatsApp COD Active (+{WHATSAPP_NUMBER})"
+    summary = f"🚀 **Autonomous Store Cycle Completed!**\n\n• **Status:** {live_count}/{len(urls)} Pages Live & Responsive (200 OK)\n• **Catalog:** {len(catalog)} Luxury Timepieces Verified\n• **Store:** {BASE_URL}\n• **Order Route:** WhatsApp enquiry links active (+{WHATSAPP_NUMBER})"
     send_discord_alert("Ummehiba Store Live & SEO Telemetry", summary, 0x25d366)
 
 if __name__ == "__main__":
