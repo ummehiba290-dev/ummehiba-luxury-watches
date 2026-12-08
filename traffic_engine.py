@@ -15,8 +15,8 @@ from datetime import datetime, timezone
 
 BASE_URL = os.environ.get("BASE_URL", "https://ummehiba-watches-pk.vercel.app").rstrip("/")
 WHATSAPP_NUMBER = os.environ.get("WHATSAPP_NUMBER", "923308466519").strip()
-GSC_CODE = os.environ.get("GSC_VERIFICATION_CODE", "RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo").strip()
-INDEXNOW_KEY = os.environ.get("INDEXNOW_KEY", "ummehiba8f3a9c2e2025verified").strip()
+GSC_CODE = os.environ.get("GSC_VERIFICATION_CODE", "").strip()
+INDEXNOW_KEY = os.environ.get("INDEXNOW_KEY", "").strip()
 INDEXNOW_KEY_LOCATION = BASE_URL + "/" + INDEXNOW_KEY + ".txt"
 INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
 
@@ -37,7 +37,7 @@ def send_discord_alert(title, message, color=0x25d366):
         return
     try:
         payload = {
-            "content": "@everyone 🛒 **UMMEHIBA LUXURY WATCHES STORE UPDATE**",
+            "content": "🛒 **UMMEHIBA LUXURY WATCHES STORE UPDATE**",
             "embeds": [{
                 "title": title,
                 "description": message,
@@ -59,7 +59,7 @@ def send_discord_alert(title, message, color=0x25d366):
         with urllib.request.urlopen(req, timeout=12) as resp:
             print(f"[+] DISCORD ALERT SENT SUCCESSFULLY! (HTTP {resp.status})")
     except Exception as e:
-        print(f"[!] Discord Notification Failed: {e}")
+        print(f"[!] Discord notification failed ({type(e).__name__}).")
 
 INDEX_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -130,6 +130,7 @@ PRODUCT_PAGE_TEMPLATE = """<!DOCTYPE html>
     <meta name="description" content="__PRODUCT_META_DESC__">
     <meta name="google-site-verification" content="__GSC_META__">
     <link rel="canonical" href="__PRODUCT_CANONICAL__">
+    <script type="application/ld+json">__PRODUCT_JSONLD__</script>
     <style>
         :root { --bg-dark: #0a0a0c; --card-bg: #141418; --gold: #d4af37; --gold-light: #f3e5ab; --text-main: #f0f0f5; --text-muted: #9e9ea8; --border: #23232c; --green: #25d366; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -179,7 +180,7 @@ PRODUCT_PAGE_TEMPLATE = """<!DOCTYPE html>
                         <span class="old-val">Rs. __OLD_PRICE_FMT__</span>
                         <span class="discount-badge">Save Rs. __SAVE_FMT__</span>
                     </div>
-                    <div class="stock-status">● In Stock (Cash on Delivery Available)</div>
+                    <div class="stock-status">__STOCK_STATUS__</div>
                 </div>
                 <ul class="features-list">__FEATURES_HTML__</ul>
                 <a href="__WHATSAPP_LINK__" class="whatsapp-cta" target="_blank">Order on WhatsApp (Cash on Delivery)</a>
@@ -199,6 +200,32 @@ def load_catalog():
         sys.exit(1)
     with open(CATALOG_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
+    if not isinstance(data, list) or not data:
+        raise ValueError("catalog.json must contain a non-empty product list")
+    seen_skus, seen_slugs = set(), set()
+    private_fields = {"wholesale_cost", "cost", "unit_cost", "profit", "profit_margin", "margin", "supplier_price"}
+    for i, product in enumerate(data):
+        if not isinstance(product, dict):
+            raise ValueError(f"Product at index {i} must be an object")
+        leaked = private_fields.intersection(k.lower() for k in product)
+        if leaked:
+            raise ValueError(f"Private business fields are not allowed in public catalog: {', '.join(sorted(leaked))}")
+        for key in ("sku", "name", "slug", "category", "description", "image_url"):
+            if not isinstance(product.get(key), str) or not product[key].strip():
+                raise ValueError(f"Product at index {i} has missing/invalid {key}")
+        for key in ("price", "original_price", "stock"):
+            if not isinstance(product.get(key), int) or isinstance(product.get(key), bool) or product[key] < 0:
+                raise ValueError(f"Product {product['sku']} has invalid {key}")
+        if product["price"] <= 0 or product["original_price"] < product["price"]:
+            raise ValueError(f"Product {product['sku']} has invalid pricing")
+        if product["sku"] in seen_skus or product["slug"] in seen_slugs:
+            raise ValueError("Duplicate SKU or product slug in catalog")
+        seen_skus.add(product["sku"]); seen_slugs.add(product["slug"])
+        image_url = urllib.parse.urlparse(product["image_url"])
+        if image_url.scheme != "https" or not image_url.netloc:
+            raise ValueError(f"Product {product['sku']} image URL must use HTTPS")
+        if not isinstance(product.get("features"), list) or not all(isinstance(x, str) for x in product["features"]):
+            raise ValueError(f"Product {product['sku']} features must be a list of strings")
     return data
 
 def generate_wa_link(name, price, sku):
@@ -210,8 +237,9 @@ def run_build_phase():
     catalog = load_catalog()
     current_year = str(datetime.now(timezone.utc).year)
 
-    with open(INDEXNOW_KEY + ".txt", "w", encoding="utf-8") as f:
-        f.write(INDEXNOW_KEY)
+    if INDEXNOW_KEY:
+        with open(INDEXNOW_KEY + ".txt", "w", encoding="utf-8") as f:
+            f.write(INDEXNOW_KEY)
 
     with open("robots.txt", "w", encoding="utf-8") as f:
         f.write("User-agent: *\nAllow: /\n\nSitemap: " + BASE_URL + "/sitemap.xml\n")
@@ -233,8 +261,18 @@ def run_build_phase():
         p_page = p_page.replace("__PRODUCT_NAME__", html.escape(p["name"]))
         p_page = p_page.replace("__PRODUCT_META_DESC__", html.escape(p["description"]))
         p_page = p_page.replace("__GSC_META__", html.escape(GSC_CODE))
-        p_page = p_page.replace("__PRODUCT_CANONICAL__", canonical)
-        p_page = p_page.replace("__PRODUCT_IMAGE__", html.escape(p["image_url"]))
+        p_page = p_page.replace("__PRODUCT_CANONICAL__", html.escape(canonical, quote=True))
+        product_schema = {
+            "@context": "https://schema.org", "@type": "Product",
+            "name": p["name"], "description": p["description"], "sku": p["sku"],
+            "image": [p["image_url"]],
+            "offers": {"@type": "Offer", "url": canonical, "priceCurrency": "PKR",
+                       "price": str(p["price"]),
+                       "availability": "https://schema.org/InStock" if p["stock"] > 0 else "https://schema.org/OutOfStock"}
+        }
+        p_page = p_page.replace("__PRODUCT_JSONLD__", json.dumps(product_schema, ensure_ascii=False).replace("<", "\\u003c"))
+        p_page = p_page.replace("__STOCK_STATUS__", "● In Stock (Cash on Delivery Available)" if p["stock"] > 0 else "● Currently Out of Stock")
+        p_page = p_page.replace("__PRODUCT_IMAGE__", html.escape(p["image_url"], quote=True))
         p_page = p_page.replace("__PRODUCT_SKU__", html.escape(p["sku"]))
         p_page = p_page.replace("__PRODUCT_CAT__", html.escape(p["category"]))
         p_page = p_page.replace("__PRICE_FMT__", f"{p['price']:,}")
@@ -283,7 +321,7 @@ def run_build_phase():
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write("\n".join(sitemap_lines))
 
-    print("[+] Store generation complete with verified watch photography!")
+    print("[+] Store generation complete. Product image URLs were validated for HTTPS; image content was not independently verified.")
 
 def run_verify_phase():
     print("[*] Running Verification & Discord Telemetry Phase...")

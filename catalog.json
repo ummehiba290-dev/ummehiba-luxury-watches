@@ -7,18 +7,14 @@
     "category": "Gents Luxury",
     "price": 3999,
     "original_price": 4999,
-    "wholesale_cost": 2100,
-    "profit_margin": 1899,
     "stock": 15,
-    "image_url": "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&auto=format&fit=crop&q=80",
+    "image_url": "https://images.unsplash.com/photo-1539874754764-5a96559165b0?w=1000&auto=format&fit=crop&q=85",
     "features": [
-      "Self-Winding Mechanical Movement (No Battery Required)",
-      "Exhibition Skeleton Dial with Visible Mechanical Gears",
-      "Hardened Mineral Crystal Glass",
-      "Solid Stainless Steel Link Bracelet",
-      "3 ATM Splash Resistance for Daily Routine Wear",
-      "Free Protective Watch Box Included",
-      "Cash on Delivery Across Pakistan"
+      "Skeleton-style dial design",
+      "Metal link bracelet",
+      "Analog time display",
+      "Protective presentation box included only if confirmed by supplier",
+      "Cash on Delivery subject to courier availability"
     ],
     "description": "Royal Skeleton Automatic Mechanical Gents Watch with exhibition dial and steel strap."
   },
@@ -30,18 +26,13 @@
     "category": "Ladies Elegance",
     "price": 1999,
     "original_price": 2799,
-    "wholesale_cost": 950,
-    "profit_margin": 1049,
     "stock": 22,
-    "image_url": "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?w=800&auto=format&fit=crop&q=80",
+    "image_url": "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=1000&auto=format&fit=crop&q=85",
     "features": [
-      "Glittering Gradient Celestial Dial Face",
-      "Smooth Magnetic Milanese Mesh Band (Easily Adjustable)",
-      "Faceted Prism Bevel Glass Edge",
-      "Standard Analog Quartz Engine",
-      "Rose-Gold Tone Alloy Casing",
-      "Lightweight Daily Lifestyle Wear",
-      "Cash on Delivery via Domestic Couriers"
+      "Decorative starry-style dial",
+      "Magnetic mesh-style strap",
+      "Analog quartz-style display (confirm movement with supplier)",
+      "Cash on Delivery subject to courier availability"
     ],
     "description": "Starry Sky Magnetic Quartz Watch for Ladies with shimmering dial and mesh band."
   },
@@ -53,18 +44,13 @@
     "category": "Sports & Tactical",
     "price": 2999,
     "original_price": 3999,
-    "wholesale_cost": 1550,
-    "profit_margin": 1449,
     "stock": 12,
-    "image_url": "https://images.unsplash.com/photo-1539874754764-5a96559165b0?w=800&auto=format&fit=crop&q=80",
+    "image_url": "https://clock.pe/cdn/shop/files/NAV-22.jpg?v=1723654062&width=1445",
     "features": [
-      "Dual Analog and Backlit Digital Timekeeping",
-      "Integrated Stopwatch, Daily Alarm, and Date Display",
-      "Matte Finish Heavy-Duty Alloy Case",
-      "Durable Silicone Sports Band with Steel Buckle",
-      "3 ATM Water Resistance (Rain & Splash Proof)",
-      "Sport & Outdoor Everyday Construction",
-      "Nationwide Cash on Delivery"
+      "Analog and digital dual-time display",
+      "Chronograph-style sub-dials and stopwatch feature (confirm operation)",
+      "Sports-style strap",
+      "Cash on Delivery subject to courier availability"
     ],
     "description": "Naviforce Master Dual-Time Sports Chronograph with stopwatch and backlight."
   },
@@ -76,18 +62,13 @@
     "category": "Couple Collection",
     "price": 4499,
     "original_price": 5999,
-    "wholesale_cost": 2400,
-    "profit_margin": 2099,
     "stock": 8,
-    "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&auto=format&fit=crop&q=80",
+    "image_url": "https://cdn.shopify.com/s/files/1/0003/5815/4293/files/7545-03.jpg?v=1768903121",
     "features": [
-      "Matching 2-Piece Set (1 Gents Watch + 1 Ladies Watch)",
-      "Classic Clean Dial with Gold-Tone Hour Markers",
-      "Polished Luxury Two-Tone Alloy Strap",
-      "Dual Quartz Battery Movements",
-      "Packed in a Dual Presentation Gift Box",
-      "Ideal Gift for Weddings & Anniversaries",
-      "Cash on Delivery Across Pakistan"
+      "Matching two-watch set",
+      "Coordinated two-tone styling",
+      "Gift presentation suitable for special occasions",
+      "Cash on Delivery subject to courier availability"
     ],
     "description": "Executive Two-Tone Couple Watch Set in dual presentation gift box."
   },
@@ -99,18 +80,13 @@
     "category": "Minimalist Classic",
     "price": 2499,
     "original_price": 3299,
-    "wholesale_cost": 1150,
-    "profit_margin": 1349,
     "stock": 18,
-    "image_url": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80",
+    "image_url": "https://acdn-us.mitiendanube.com/stores/005/800/468/products/ft-prinp-altair-i-cf44a7bb69988c47da17641626752175-1024-1024.webp",
     "features": [
-      "Ultra-Slim Profile for Lightweight Wrist Feel",
-      "All-Black Matte Coated Stainless Alloy Case",
-      "Flexible Stainless Steel Milanese Mesh Strap",
-      "Clean Minimalist Dial with Slender Hands",
-      "Standard Precision Quartz Caliber",
-      "Versatile Formal & Casual Design",
-      "Cash on Delivery Available Nationwide"
+      "Minimalist black design",
+      "Slim-style case profile",
+      "Black mesh-style strap",
+      "Cash on Delivery subject to courier availability"
     ],
     "description": "Matte Jet-Black Ultra-Slim Minimalist Wristwatch with black steel mesh strap."
   }
