@@ -2,92 +2,41 @@
   {
     "id": "W-01",
     "sku": "UMH-W01",
-    "name": "Royal Skeleton Automatic Mechanical Watch (Gents)",
-    "slug": "product-w-01-royal-skeleton-automatic-mechanical-watch-gents",
-    "category": "Gents Luxury",
-    "price": 3999,
-    "original_price": 4999,
-    "stock": 15,
-    "image_url": "https://images.unsplash.com/photo-1539874754764-5a96559165b0?w=1000&auto=format&fit=crop&q=85",
-    "features": [
-      "Skeleton-style dial design",
-      "Metal link bracelet",
-      "Analog time display",
-      "Protective presentation box included only if confirmed by supplier",
-      "Cash on Delivery subject to courier availability"
-    ],
-    "description": "Royal Skeleton Automatic Mechanical Gents Watch with exhibition dial and steel strap."
+    "name": "Diamond Design Watch",
+    "category": "Diamond Collection",
+    "price": 5000,
+    "stock": null,
+    "image_url": null,
+    "description": "Elegant diamond-style design watch. Message us to confirm availability and delivery details."
   },
   {
     "id": "W-02",
     "sku": "UMH-W02",
-    "name": "Starry Sky Magnetic Diamond Quartz Watch (Ladies)",
-    "slug": "product-w-02-starry-sky-magnetic-diamond-quartz-ladies",
-    "category": "Ladies Elegance",
-    "price": 1999,
-    "original_price": 2799,
-    "stock": 22,
-    "image_url": "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=1000&auto=format&fit=crop&q=85",
-    "features": [
-      "Decorative starry-style dial",
-      "Magnetic mesh-style strap",
-      "Analog quartz-style display (confirm movement with supplier)",
-      "Cash on Delivery subject to courier availability"
-    ],
-    "description": "Starry Sky Magnetic Quartz Watch for Ladies with shimmering dial and mesh band."
+    "name": "Luxury Couple Watch Set",
+    "category": "Couple Collection",
+    "price": 8000,
+    "stock": null,
+    "image_url": null,
+    "description": "Matching couple watch set. Message us to confirm availability and delivery details."
   },
   {
     "id": "W-03",
     "sku": "UMH-W03",
-    "name": "Naviforce Master Chronograph Dual-Time Watch (Gents)",
-    "slug": "product-w-03-naviforce-master-chronograph-dual-time-gents",
-    "category": "Sports & Tactical",
+    "name": "Strap Design Watch",
+    "category": "Everyday Collection",
     "price": 2999,
-    "original_price": 3999,
-    "stock": 12,
-    "image_url": "https://clock.pe/cdn/shop/files/NAV-22.jpg?v=1723654062&width=1445",
-    "features": [
-      "Analog and digital dual-time display",
-      "Chronograph-style sub-dials and stopwatch feature (confirm operation)",
-      "Sports-style strap",
-      "Cash on Delivery subject to courier availability"
-    ],
-    "description": "Naviforce Master Dual-Time Sports Chronograph with stopwatch and backlight."
+    "stock": null,
+    "image_url": null,
+    "description": "Stylish strap watch for everyday wear. Message us to confirm availability and delivery details."
   },
   {
     "id": "W-04",
     "sku": "UMH-W04",
-    "name": "Executive Dual-Tone Couple Watch Set (His & Hers Pair)",
-    "slug": "product-w-04-executive-dual-tone-couple-watch-set-pair",
+    "name": "Couple Watches Set",
     "category": "Couple Collection",
-    "price": 4499,
-    "original_price": 5999,
-    "stock": 8,
-    "image_url": "https://cdn.shopify.com/s/files/1/0003/5815/4293/files/7545-03.jpg?v=1768903121",
-    "features": [
-      "Matching two-watch set",
-      "Coordinated two-tone styling",
-      "Gift presentation suitable for special occasions",
-      "Cash on Delivery subject to courier availability"
-    ],
-    "description": "Executive Two-Tone Couple Watch Set in dual presentation gift box."
-  },
-  {
-    "id": "W-05",
-    "sku": "UMH-W05",
-    "name": "Matte Jet-Black Ultra-Slim Minimalist Watch (Gents)",
-    "slug": "product-w-05-matte-jet-black-ultra-slim-minimalist-gents",
-    "category": "Minimalist Classic",
-    "price": 2499,
-    "original_price": 3299,
-    "stock": 18,
-    "image_url": "https://acdn-us.mitiendanube.com/stores/005/800/468/products/ft-prinp-altair-i-cf44a7bb69988c47da17641626752175-1024-1024.webp",
-    "features": [
-      "Minimalist black design",
-      "Slim-style case profile",
-      "Black mesh-style strap",
-      "Cash on Delivery subject to courier availability"
-    ],
-    "description": "Matte Jet-Black Ultra-Slim Minimalist Wristwatch with black steel mesh strap."
+    "price": 7000,
+    "stock": null,
+    "image_url": null,
+    "description": "Couple watch set with a coordinated look. Message us to confirm availability and delivery details."
   }
 ]
