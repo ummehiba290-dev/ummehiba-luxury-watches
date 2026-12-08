@@ -92,24 +92,25 @@ def ping_search_engines(new_url):
     """Pings Google and Bing IndexNow to immediately crawl the new page"""
     print(f"[*] Pinging search engines for: {new_url}")
     
-    # 1. Google Sitemap Ping
-    try:
-        requests.get(f"https://www.google.com/ping?sitemap={SITE_URL}/sitemap.xml", timeout=10)
-        print("[+] Google pinged successfully.")
-    except Exception as e:
-        print(f"[!] Google ping failed: {e}")
+    # IndexNow verification tokens are protocol keys; keep configuration out of source.
+    indexnow_key = os.getenv("INDEXNOW_KEY", "").strip()
+    if not indexnow_key:
+        print("[!] INDEXNOW_KEY is not configured; skipping IndexNow submission.")
+        return
 
-    # 2. Bing & Yandex IndexNow Protocol
     try:
+        from urllib.parse import urlparse
+        parsed = urlparse(SITE_URL)
         indexnow_payload = {
-            "host": "ummehiba-watches-pk.vercel.app",
-            "key": "ummehibawatches2025",
-            "urlList": [new_url, SITE_URL]
+            "host": parsed.netloc,
+            "key": indexnow_key,
+            "keyLocation": f"{SITE_URL}/{indexnow_key}.txt",
+            "urlList": [new_url]
         }
         res = requests.post("https://api.indexnow.org/indexnow", json=indexnow_payload, timeout=10)
-        print(f"[+] IndexNow Response: {res.status_code}")
+        print(f"[*] IndexNow submission response: HTTP {res.status_code}. Indexing is not guaranteed.")
     except Exception as e:
-        print(f"[!] IndexNow ping failed: {e}")
+        print(f"[!] IndexNow submission failed ({type(e).__name__}).
 
 def notify_discord(target_kw, page_url):
     """Alerts your Discord when a new traffic magnet page is indexed"""
@@ -118,10 +119,13 @@ def notify_discord(target_kw, page_url):
     payload = {
         "content": f"🚀 **REAL TRAFFIC AGENT DEPLOYED NEW PAGE**\n"
                    f"🎯 **Target Keyword:** `{target_kw}`\n"
-                   f"🌐 **Indexed URL:** {page_url}\n"
-                   f"⚡ *Google & Bing have been pinged to rank this page for Pakistani buyers!*"
+                   f"🌐 **New page URL:** {page_url}\n"
+                   f"⚡ *Submitted for discovery where configured; indexing and ranking are not guaranteed.*"
     }
-    requests.post(DISCORD_WEBHOOK, json=payload)
+    try:
+        requests.post(DISCORD_WEBHOOK, json=payload, timeout=10)
+    except Exception as e:
+        print(f"[!] Discord notification failed ({type(e).__name__}).
 
 if __name__ == "__main__":
     slug, html = generate_seo_article()
