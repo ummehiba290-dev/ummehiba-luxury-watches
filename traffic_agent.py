@@ -80,7 +80,7 @@ def generate_seo_article():
         {html_body}
         <br>
         <div style="text-align: center;">
-            <a href="{SITE_URL}" class="btn">View All Luxury Watches & Order via COD</a>
+            <a href="{SITE_URL}" class="btn">Browse the Watch Catalog</a>
         </div>
     </div>
 </body>
