@@ -1,4 +1,4 @@
-name: Autonomous Store Engine, SEO & Traffic Telemetry
+name: Store Build, Verification & Discord Telemetry
 
 on:
   schedule:
@@ -10,53 +10,53 @@ on:
     paths:
       - 'catalog.json'
       - 'traffic_engine.py'
+      - '.github/workflows/store_automation.yml'
 
 permissions:
   contents: write
+
+concurrency:
+  group: ummehiba-store-automation
+  cancel-in-progress: false
 
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     steps:
-      - name: Checkout Code Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup Python Runtime (3.11)
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Run Build Phase
+      - name: Build store pages and SEO files
         env:
           BASE_URL: https://ummehiba-watches-pk.vercel.app
           WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
           GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE || 'RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo' }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || 'ummehiba8f3a9c2e2025verified' }}
-        run: |
-          python traffic_engine.py --mode build
+        run: python traffic_engine.py --mode build
 
-      - name: Commit and Push Static Artifacts
+      - name: Commit generated SEO artifacts
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add catalog.json index.html *.html sitemap.xml robots.txt *.txt traffic_memory.json || true
-          if git diff --staged --quiet; then
-            echo "No changes to commit."
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html *.html sitemap.xml robots.txt *.txt
+          if git diff --cached --quiet; then
+            echo "No generated changes."
           else
-            git commit -m "Auto-Deploy: 100% Verified Watches & SEO sync [skip ci]"
-            git push origin main
+            git commit -m "chore: refresh store SEO artifacts [skip ci]"
+            git push origin HEAD:main
           fi
 
-      - name: Run Verification & Dispatch Discord Telemetry
+      - name: Verify deployed pages and notify Discord
         env:
           BASE_URL: https://ummehiba-watches-pk.vercel.app
           WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
-          GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE || 'RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo' }}
-          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || 'ummehiba8f3a9c2e2025verified' }}
           DISCORD_BOSS_WEBHOOK: ${{ secrets.DISCORD_BOSS_WEBHOOK || secrets.DEAL_LOCK_WEBHOOK || secrets.DEALS_LOCK_WEBHOOK || secrets.DISCORD_WEBHOOK }}
-        run: |
-          python traffic_engine.py --mode verify
+        run: python traffic_engine.py --mode verify
