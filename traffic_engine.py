@@ -104,13 +104,13 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <header>
         <div class="container nav-inner">
             <a href="/" class="brand">UMMEHIBA LUXURY WATCHES</a>
-            <div class="trust-badge">Cash on Delivery Across Pakistan</div>
+            <div class="trust-badge">Availability confirmed on WhatsApp</div>
         </div>
     </header>
     <div class="container">
         <section class="hero">
             <h1>Curated Wristwatches in <span>Pakistan</span></h1>
-            <p>Direct courier delivery to your doorstep across Pakistan. Browse our luxury timepieces.</p>
+            <p>Browse our selected watch styles. Confirm availability and delivery details with us on WhatsApp.</p>
         </section>
         <main class="grid">__PRODUCT_CARDS__</main>
     </div>
@@ -232,9 +232,22 @@ def generate_wa_link(name, price, sku):
     msg = "Assalam o Alaikum! Mujhe ye watch order enquiry bhejni hai:\n\n*Product:* " + name + "\n*SKU:* " + sku + "\n*Price:* Rs. " + f"{price:,}" + "\n\nDelivery Details:\nName:\nPhone:\nComplete Address:\nCity:"
     return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + urllib.parse.quote(msg)
 
+def prune_obsolete_product_pages(catalog):
+    """Remove stale generated product pages that are no longer in catalog.json."""
+    active = {product["slug"] + ".html" for product in catalog}
+    removed = []
+    for filename in os.listdir("."):
+        if filename.startswith("product-w-") and filename.endswith(".html") and filename not in active:
+            os.remove(filename)
+            removed.append(filename)
+    if removed:
+        print("[+] Removed obsolete product pages: " + ", ".join(sorted(removed)))
+
+
 def run_build_phase():
     print("[*] Running Build Phase (Generating 100% Dedicated Watch Store)...")
     catalog = load_catalog()
+    prune_obsolete_product_pages(catalog)
     current_year = str(datetime.now(timezone.utc).year)
 
     if INDEXNOW_KEY:
