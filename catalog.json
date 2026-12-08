@@ -5,15 +5,15 @@
     "name": "Diamond Design Watch",
     "slug": "product-w-01-diamond-design-watch",
     "category": "Diamond Collection",
-    "price": 4500,
+    "price": 4400,
     "original_price": 5000,
     "stock": 0,
     "image_url": "https://placehold.co/800x800/15111f/d8b56d.png?text=Product+Photo+Pending",
     "features": [
-      "10% promotional discount applied",
-      "Exact model and availability confirmed on WhatsApp"
+      "12% promotional discount from Rs. 5,000",
+      "Product photo and availability to be confirmed on WhatsApp"
     ],
-    "description": "Diamond design watch. Promotional price Rs. 4,500 after 10% discount from Rs. 5,000. Contact us to confirm the exact model and availability."
+    "description": "Diamond Design Watch. Promotional price Rs. 4,400 after 12% discount from Rs. 5,000. Contact us to confirm the exact model and availability."
   },
   {
     "id": "W-02",
@@ -21,15 +21,15 @@
     "name": "Luxury Couple Watch Set",
     "slug": "product-w-02-luxury-couple-watch-set",
     "category": "Couple Collection",
-    "price": 7200,
+    "price": 7040,
     "original_price": 8000,
     "stock": 0,
     "image_url": "https://placehold.co/800x800/15111f/d8b56d.png?text=Product+Photo+Pending",
     "features": [
-      "10% promotional discount applied",
-      "Exact set and availability confirmed on WhatsApp"
+      "12% promotional discount from Rs. 8,000",
+      "Exact set and availability to be confirmed on WhatsApp"
     ],
-    "description": "Luxury couple watch set. Promotional price Rs. 7,200 after 10% discount from Rs. 8,000. Contact us to confirm the exact set and availability."
+    "description": "Luxury Couple Watch Set. Promotional price Rs. 7,040 after 12% discount from Rs. 8,000. Contact us to confirm the exact set and availability."
   },
   {
     "id": "W-03",
@@ -37,15 +37,15 @@
     "name": "Strap Design Watch",
     "slug": "product-w-03-strap-design-watch",
     "category": "Everyday Collection",
-    "price": 2699,
+    "price": 2639,
     "original_price": 2999,
     "stock": 0,
     "image_url": "https://placehold.co/800x800/15111f/d8b56d.png?text=Product+Photo+Pending",
     "features": [
-      "10% promotional discount applied (rounded to nearest rupee)",
-      "Exact model and availability confirmed on WhatsApp"
+      "12% promotional discount (rounded to nearest rupee)",
+      "Product photo and availability to be confirmed on WhatsApp"
     ],
-    "description": "Strap design watch. Promotional price Rs. 2,699 after approximately 10% discount from Rs. 2,999. Contact us to confirm the exact model and availability."
+    "description": "Strap Design Watch. Promotional price Rs. 2,639 after approximately 12% discount from Rs. 2,999. Contact us to confirm the exact model and availability."
   },
   {
     "id": "W-04",
@@ -53,14 +53,14 @@
     "name": "Couple Watches Set",
     "slug": "product-w-04-couple-watches-set",
     "category": "Couple Collection",
-    "price": 6300,
+    "price": 6160,
     "original_price": 7000,
     "stock": 0,
     "image_url": "https://placehold.co/800x800/15111f/d8b56d.png?text=Product+Photo+Pending",
     "features": [
-      "10% promotional discount applied",
-      "Exact set and availability confirmed on WhatsApp"
+      "12% promotional discount from Rs. 7,000",
+      "Exact set and availability to be confirmed on WhatsApp"
     ],
-    "description": "Couple watches set. Promotional price Rs. 6,300 after 10% discount from Rs. 7,000. Contact us to confirm the exact set and availability."
+    "description": "Couple Watches Set. Promotional price Rs. 6,160 after 12% discount from Rs. 7,000. Contact us to confirm the exact set and availability."
   }
 ]
