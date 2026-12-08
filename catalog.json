@@ -3,40 +3,64 @@
     "id": "W-01",
     "sku": "UMH-W01",
     "name": "Diamond Design Watch",
+    "slug": "product-w-01-diamond-design-watch",
     "category": "Diamond Collection",
     "price": 5000,
-    "stock": null,
-    "image_url": null,
-    "description": "Elegant diamond-style design watch. Message us to confirm availability and delivery details."
+    "original_price": 5000,
+    "stock": 0,
+    "image_url": "https://placehold.co/800x800/15111f/d8b56d.png?text=Real+Product+Photo+Pending",
+    "features": [
+      "Product photo and specifications to be confirmed with seller",
+      "Availability and delivery details confirmed on WhatsApp"
+    ],
+    "description": "Diamond design watch. Contact Ummehiba Luxury Watches to confirm the exact product, availability and delivery details."
   },
   {
     "id": "W-02",
     "sku": "UMH-W02",
     "name": "Luxury Couple Watch Set",
+    "slug": "product-w-02-luxury-couple-watch-set",
     "category": "Couple Collection",
     "price": 8000,
-    "stock": null,
-    "image_url": null,
-    "description": "Matching couple watch set. Message us to confirm availability and delivery details."
+    "original_price": 8000,
+    "stock": 0,
+    "image_url": "https://placehold.co/800x800/15111f/d8b56d.png?text=Real+Product+Photo+Pending",
+    "features": [
+      "Product photo and specifications to be confirmed with seller",
+      "Availability and delivery details confirmed on WhatsApp"
+    ],
+    "description": "Luxury couple watch set. Contact Ummehiba Luxury Watches to confirm the exact product, availability and delivery details."
   },
   {
     "id": "W-03",
     "sku": "UMH-W03",
     "name": "Strap Design Watch",
+    "slug": "product-w-03-strap-design-watch",
     "category": "Everyday Collection",
     "price": 2999,
-    "stock": null,
-    "image_url": null,
-    "description": "Stylish strap watch for everyday wear. Message us to confirm availability and delivery details."
+    "original_price": 2999,
+    "stock": 0,
+    "image_url": "https://placehold.co/800x800/15111f/d8b56d.png?text=Real+Product+Photo+Pending",
+    "features": [
+      "Product photo and specifications to be confirmed with seller",
+      "Availability and delivery details confirmed on WhatsApp"
+    ],
+    "description": "Strap design watch. Contact Ummehiba Luxury Watches to confirm the exact product, availability and delivery details."
   },
   {
     "id": "W-04",
     "sku": "UMH-W04",
     "name": "Couple Watches Set",
+    "slug": "product-w-04-couple-watches-set",
     "category": "Couple Collection",
     "price": 7000,
-    "stock": null,
-    "image_url": null,
-    "description": "Couple watch set with a coordinated look. Message us to confirm availability and delivery details."
+    "original_price": 7000,
+    "stock": 0,
+    "image_url": "https://placehold.co/800x800/15111f/d8b56d.png?text=Real+Product+Photo+Pending",
+    "features": [
+      "Product photo and specifications to be confirmed with seller",
+      "Availability and delivery details confirmed on WhatsApp"
+    ],
+    "description": "Couple watches set. Contact Ummehiba Luxury Watches to confirm the exact product, availability and delivery details."
   }
 ]
