@@ -330,19 +330,39 @@ def run_verify_phase():
     urls = [BASE_URL + "/"] + [BASE_URL + "/" + p["slug"] + ".html" for p in catalog]
 
     live_count = 0
+    failed_urls = []
     for u in urls:
         try:
             req = urllib.request.Request(u, headers={"User-Agent": "Ummehiba-Verifier/8.0"})
             with urllib.request.urlopen(req, timeout=15) as res:
                 if res.status == 200:
                     live_count += 1
-                print("  [200 OK] " + u)
+                    print("  [200 OK] " + u)
+                else:
+                    failed_urls.append((u, f"HTTP {res.status}"))
+                    print(f"  [FAIL] {u} -> HTTP {res.status}")
         except Exception as e:
-            print("  [NOTE] " + u + " -> " + str(e))
+            failed_urls.append((u, f"{type(e).__name__}: {e}"))
+            print("  [FAIL] " + u + " -> " + str(e))
 
-    # Trigger Discord Red/Green Alert
-    summary = f"🚀 **Autonomous Store Cycle Completed!**\n\n• **Status:** {live_count}/{len(urls)} Pages Live & Responsive (200 OK)\n• **Catalog:** {len(catalog)} Luxury Timepieces Verified\n• **Store:** {BASE_URL}\n• **Order Route:** WhatsApp enquiry links active (+{WHATSAPP_NUMBER})"
-    send_discord_alert("Ummehiba Store Live & SEO Telemetry", summary, 0x25d366)
+    all_live = not failed_urls
+    status_text = "ALL PAGES LIVE" if all_live else f"ACTION REQUIRED: {len(failed_urls)} URL(S) FAILED"
+    details = "\\n".join(f"• {u} — {reason}" for u, reason in failed_urls[:10])
+    summary = (
+        f"**{status_text}**\\n\\n"
+        f"• **Status:** {live_count}/{len(urls)} pages returned HTTP 200\\n"
+        f"• **Catalog:** {len(catalog)} products checked\\n"
+        f"• **Store:** {BASE_URL}\\n"
+        f"• **Order route:** WhatsApp enquiry links (+{WHATSAPP_NUMBER})"
+        + (f"\\n\\n**Failed URLs:**\\n{details}" if details else "")
+    )
+    send_discord_alert(
+        "Ummehiba Store Verification",
+        summary,
+        0x25d366 if all_live else 0xe74c3c
+    )
+    if not all_live:
+        raise SystemExit(f"Verification failed: {len(failed_urls)} of {len(urls)} URLs did not return HTTP 200.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
