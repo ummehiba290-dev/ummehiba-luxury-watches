@@ -17,7 +17,6 @@ WATCH_PRODUCTS = [
         "name": "👑 Royal Skeleton Automatic (Gents)",
         "price": "Rs. 3,999",
         "old_price": "Rs. 6,999",
-        "profit": "Rs. 2,200",
         "features": "Transparent mechanical body, self-winding, heavy chain",
         "cities": "Karachi, Lahore, Islamabad, Rawalpindi"
     },
@@ -25,7 +24,6 @@ WATCH_PRODUCTS = [
         "name": "💎 Starry Sky Diamond Mesh (Ladies)",
         "price": "Rs. 1,999",
         "old_price": "Rs. 3,800",
-        "profit": "Rs. 1,250",
         "features": "Diamond cut crystal, magnetic strap, shimmer dial",
         "cities": "Lahore, Faisalabad, Multan, Karachi"
     },
@@ -33,7 +31,6 @@ WATCH_PRODUCTS = [
         "name": "🏎️ Naviforce Master Dual-Time (Gents)",
         "price": "Rs. 2,999",
         "old_price": "Rs. 5,500",
-        "profit": "Rs. 1,700",
         "features": "Heavy metal bezel, digital & analog display, shockproof",
         "cities": "Peshawar, Rawalpindi, Sialkot, Karachi"
     },
@@ -41,7 +38,6 @@ WATCH_PRODUCTS = [
         "name": "💍 Luxury Royal Couple Set (His & Hers)",
         "price": "Rs. 4,499",
         "old_price": "Rs. 8,500",
-        "profit": "Rs. 2,400",
         "features": "2 Matching watches for wedding / anniversary gift",
         "cities": "Islamabad, Lahore, Karachi, Gujranwala"
     }
