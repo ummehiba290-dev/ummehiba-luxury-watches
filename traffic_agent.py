@@ -90,7 +90,11 @@ def generate_seo_article():
 
 def ping_search_engines(new_url):
     """Pings Google and Bing IndexNow to immediately crawl the new page"""
-    print(f"[*] Pinging search engines for: {new_url}")
+    print(f"[*] Submitting new URL for discovery: {new_url}")
+    indexnow_key = os.getenv("INDEXNOW_KEY", "").strip()
+    if not indexnow_key:
+        print("[!] INDEXNOW_KEY is not configured; skipping IndexNow submission.")
+        return
     
     # IndexNow verification tokens are protocol keys; keep configuration out of source.
     indexnow_key = os.getenv("INDEXNOW_KEY", "").strip()
