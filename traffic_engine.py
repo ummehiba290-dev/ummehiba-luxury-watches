@@ -360,14 +360,14 @@ def run_verify_phase():
 
     all_live = not failed_urls
     status_text = "ALL PAGES LIVE" if all_live else f"ACTION REQUIRED: {len(failed_urls)} URL(S) FAILED"
-    details = "\\n".join(f"• {u} — {reason}" for u, reason in failed_urls[:10])
+    details = "\n".join(f"• {u} — {reason}" for u, reason in failed_urls[:10])
     summary = (
-        f"**{status_text}**\\n\\n"
-        f"• **Status:** {live_count}/{len(urls)} pages returned HTTP 200\\n"
-        f"• **Catalog:** {len(catalog)} products checked\\n"
-        f"• **Store:** {BASE_URL}\\n"
+        f"**{status_text}**\n\n"
+        f"• **Status:** {live_count}/{len(urls)} pages returned HTTP 200\n"
+        f"• **Catalog:** {len(catalog)} products checked\n"
+        f"• **Store:** {BASE_URL}\n"
         f"• **Order route:** WhatsApp enquiry links (+{WHATSAPP_NUMBER})"
-        + (f"\\n\\n**Failed URLs:**\\n{details}" if details else "")
+        + (f"\n\n**Failed URLs:**\n{details}" if details else "")
     )
     send_discord_alert(
         "Ummehiba Store Verification",
