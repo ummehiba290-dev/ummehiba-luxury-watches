@@ -2,6 +2,7 @@ import os
 import requests
 import json
 import random
+import html
 from datetime import datetime
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -28,17 +29,17 @@ def generate_seo_article():
     
     prompt = f"""
     Write a high-converting, SEO-optimized e-commerce buying guide page in clean HTML.
-    Target Audience: Pakistani buyers in {city} looking for Cash on Delivery luxury watches.
+    Target Audience: Pakistani buyers in {city} researching wristwatches.
     Target Keyword: '{target_kw}'
     
     Must Include:
     - <h1> with target keyword.
-    - Mention Free Delivery & Cash on Delivery (COD) all over {city} and Pakistan.
-    - Mention 7-day warranty and 'Open Parcel Before Payment' policy.
+    - Do not claim free delivery, Cash on Delivery, warranty, water resistance, parcel inspection, or other policies unless confirmed in supplied product data.
+    - Keep all product specifications and policies factual; tell readers to confirm availability, delivery charges, and payment options.
     - A clear Call to Action (CTA) button linking back to '{SITE_URL}' with text 'Browse Full Catalog & Order on WhatsApp'.
     - Clean inline CSS styling (dark luxury theme: black #07090e background, gold #e5b95f accents).
     
-    Return ONLY valid HTML inside <body> tag without markdown code blocks.
+    Return plain text only, with short headings and paragraphs. Do not return HTML, scripts, links, or markdown code fences.
     """
     
     if not GEMINI_API_KEY:
@@ -52,7 +53,8 @@ def generate_seo_article():
         res = requests.post(url, json=payload, timeout=30)
         data = res.json()
         html_body = data['candidates'][0]['content']['parts'][0]['text']
-        html_body = html_body.replace("```html", "").replace("```", "").strip()
+        html_body = html.escape(html_body.strip())
+        html_body = "".join(f"<p>{line}</p>" for line in html_body.splitlines() if line.strip())
         
         slug = target_kw.lower().replace(" ", "-") + ".html"
         full_html = f"""<!DOCTYPE html>
@@ -61,7 +63,7 @@ def generate_seo_article():
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{target_kw.title()} | Ummehiba Luxury Watches</title>
-    <meta name="description" content="Shop {target_kw} with Free Cash on Delivery across {city} & Pakistan. Open parcel before payment.">
+    <meta name="description" content="Explore wristwatch options for {city}. Confirm stock, delivery charges and payment terms before ordering.">
     <style>
         body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #07090e; color: #f0f3f8; padding: 25px; line-height: 1.7; }}
         .container {{ max-width: 800px; margin: 0 auto; background: #0f141c; padding: 35px; border-radius: 12px; border: 1px solid #1f2735; }}
@@ -85,7 +87,7 @@ def generate_seo_article():
 </html>"""
         return slug, full_html
     except Exception as e:
-        print(f"[!] Error generating SEO page: {e}")
+        print(f"[!] SEO page generation failed ({type(e).__name__}).")
         return None, None
 
 def ping_search_engines(new_url):
@@ -112,7 +114,7 @@ def ping_search_engines(new_url):
         print(f"[!] IndexNow submission failed ({type(e).__name__}).")
 
 def notify_discord(target_kw, page_url):
-    """Alerts your Discord when a new traffic magnet page is indexed"""
+    """Notify Discord when a new SEO page is generated"""
     if not DISCORD_WEBHOOK:
         return
     payload = {
