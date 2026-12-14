@@ -60,3 +60,16 @@ jobs:
           WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
           DISCORD_BOSS_WEBHOOK: ${{ secrets.DISCORD_BOSS_WEBHOOK || secrets.DEAL_LOCK_WEBHOOK || secrets.DEALS_LOCK_WEBHOOK || secrets.DISCORD_WEBHOOK }}
         run: python traffic_engine.py --mode verify
+
+      - name: Guardian RED ALERT on workflow failure
+        if: failure()
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          DISCORD_BOSS_WEBHOOK: ${{ secrets.DISCORD_BOSS_WEBHOOK }}
+          DEAL_LOCK_WEBHOOK: ${{ secrets.DEAL_LOCK_WEBHOOK }}
+          BOSS_DISCORD: ${{ secrets.BOSS_DISCORD }}
+          BOSS_DISCORD_WEBHOOK: ${{ secrets.BOSS_DISCORD_WEBHOOK }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GUARDIAN_ERROR: "A workflow step failed. Inspect the GitHub Actions run logs."
+        run: python guardian.py "GitHub Actions workflow"
