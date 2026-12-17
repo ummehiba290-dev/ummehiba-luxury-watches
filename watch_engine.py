@@ -53,7 +53,7 @@ def build_marketing_pack(product):
     if order_url:
         post_lines.insert(2, "Message us on WhatsApp to confirm the exact model, availability and delivery details.")
         post_lines.append(order_url)
-    post = "\\n".join(post_lines)
+    post = "\n".join(post_lines)
     return post, order_url, percent
 
 def send_discord(content):
@@ -87,15 +87,18 @@ def main():
     post, order_url, percent = build_marketing_pack(product)
     print("=== READY-TO-REVIEW SOCIAL POST ===")
     print(post)
-    print("\n=== WHATSAPP ORDER LINK ===")
-    print(order_url)
+    if order_url:
+        print("\n=== WHATSAPP ORDER LINK ===")
+        print(order_url)
+    else:
+        print("\n[INFO] WhatsApp ordering is disabled; phone number is not configured.")
     print("\n[NOTE] Availability and delivery must be confirmed before accepting an order.")
     send_discord(
         "**Ummehiba Luxury Watches — Daily Marketing Draft**\n"
         f"Product: {product['name']}\n"
         f"Offer: Rs. {product['price']:,} (original Rs. {product['original_price']:,}; {percent}% off)\n"
         f"Website: {STORE_URL}\n"
-        f"WhatsApp: {order_url}\n\n"
+        f"WhatsApp configuration: {masked}\n\n"
         "Draft only: review product photo, stock and delivery details before publishing."
     )
 
