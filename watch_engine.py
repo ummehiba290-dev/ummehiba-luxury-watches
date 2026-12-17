@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Generate a truthful daily marketing pack from the approved public catalog."""
 import json
+import logging
 import os
 import random
 import urllib.parse
 import urllib.request
 
 CATALOG_FILE = "catalog.json"
-WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "923308466519")
+WHATSAPP_PHONE_NUMBER = os.getenv("WHATSAPP_PHONE_NUMBER", "").strip()
+logger = logging.getLogger(__name__)
 STORE_URL = os.getenv("BASE_URL", "https://ummehiba-watches-pk.vercel.app").rstrip("/")
 DISCORD_WEBHOOK = (
     os.getenv("DISCORD_BOSS_WEBHOOK", "").strip()
@@ -29,24 +31,29 @@ def load_products():
     return products
 
 def make_order_link(product):
+    if not WHATSAPP_PHONE_NUMBER.isdigit():
+        return ""
     message = (
         "Assalam o Alaikum! I am interested in "
         f"{product['name']} (SKU: {product['sku']}) at Rs. {product['price']:,}. "
         "Please confirm availability and delivery details."
     )
-    return f"https://wa.me/{WHATSAPP_NUMBER}?text={urllib.parse.quote(message)}"
+    return f"https://wa.me/{WHATSAPP_PHONE_NUMBER}?text={urllib.parse.quote(message)}"
+
 
 def build_marketing_pack(product):
     discount = product["original_price"] - product["price"]
     percent = round(discount * 100 / product["original_price"]) if product["original_price"] else 0
     order_url = make_order_link(product)
-    post = (
-        f"{product['name']}\n"
-        f"Offer price: Rs. {product['price']:,} "
-        f"(was Rs. {product['original_price']:,} — {percent}% off).\n"
-        "Message us on WhatsApp to confirm the exact model, availability and delivery details.\n"
-        f"{STORE_URL}\n{order_url}"
-    )
+    post_lines = [
+        product["name"],
+        f"Offer price: Rs. {product['price']:,} (was Rs. {product['original_price']:,} — {percent}% off).",
+        STORE_URL,
+    ]
+    if order_url:
+        post_lines.insert(2, "Message us on WhatsApp to confirm the exact model, availability and delivery details.")
+        post_lines.append(order_url)
+    post = "\n".join(post_lines)
     return post, order_url, percent
 
 def send_discord(content):
@@ -70,19 +77,28 @@ def send_discord(content):
         return False
 
 def main():
+    if WHATSAPP_PHONE_NUMBER.isdigit():
+        masked = f"{WHATSAPP_PHONE_NUMBER[:4]}****{WHATSAPP_PHONE_NUMBER[-3:]}"
+    else:
+        masked = "not configured"
+    logger.info("WhatsApp configuration status: %s", masked)
+
     product = random.choice(load_products())
     post, order_url, percent = build_marketing_pack(product)
     print("=== READY-TO-REVIEW SOCIAL POST ===")
     print(post)
-    print("\n=== WHATSAPP ORDER LINK ===")
-    print(order_url)
+    if order_url:
+        print("\n=== WHATSAPP ORDER LINK ===")
+        print(order_url)
+    else:
+        print("\n[INFO] WhatsApp ordering is disabled; phone number is not configured.")
     print("\n[NOTE] Availability and delivery must be confirmed before accepting an order.")
     send_discord(
         "**Ummehiba Luxury Watches — Daily Marketing Draft**\n"
         f"Product: {product['name']}\n"
         f"Offer: Rs. {product['price']:,} (original Rs. {product['original_price']:,}; {percent}% off)\n"
         f"Website: {STORE_URL}\n"
-        f"WhatsApp: {order_url}\n\n"
+        f"WhatsApp configuration: {masked}\n\n"
         "Draft only: review product photo, stock and delivery details before publishing."
     )
 
