@@ -33,6 +33,14 @@ DISCORD_WEBHOOK = (
 CATALOG_FILE = "catalog.json"
 MEMORY_FILE = "traffic_memory.json"
 
+ALLOWED_IMAGE_PREFIXES = ("https://", "data:image/svg+xml;", "data:image/png;base64,")
+
+
+def is_valid_image_url(url: str) -> bool:
+    if not url or not isinstance(url, str):
+        return False
+    return url.startswith(ALLOWED_IMAGE_PREFIXES)
+
 def send_discord_alert(title, message, color=0x25d366):
     if not DISCORD_WEBHOOK or not DISCORD_WEBHOOK.startswith("http"):
         print(f"[!] WARNING: Discord webhook not configured in repository secrets! Value is empty.")
@@ -223,9 +231,8 @@ def load_catalog():
         if product["sku"] in seen_skus or product["slug"] in seen_slugs:
             raise ValueError("Duplicate SKU or product slug in catalog")
         seen_skus.add(product["sku"]); seen_slugs.add(product["slug"])
-        image_url = urllib.parse.urlparse(product["image_url"])
-        if image_url.scheme != "https" or not image_url.netloc:
-            raise ValueError(f"Product {product['sku']} image URL must use HTTPS")
+        if not is_valid_image_url(product["image_url"]):
+            raise ValueError(f"Product {product['sku']} image URL has an unsupported scheme or MIME type")
         if not isinstance(product.get("features"), list) or not all(isinstance(x, str) for x in product["features"]):
             raise ValueError(f"Product {product['sku']} features must be a list of strings")
     return data
