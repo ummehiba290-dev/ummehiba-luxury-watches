@@ -63,7 +63,7 @@ def main():
             "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>{html.escape(slug.replace('-', ' ').title(), quote=True)} | Ummehiba</title>"
-            f"<link rel='canonical' href='{html.escape(SITE_URL, quote=True)}/'></head><body>{html.escape(body)}</body>"
+            f"<link rel='canonical' href='{html.escape(SITE_URL, quote=True)}/'></head><body>{html.escape(body)}"
             f"<p>Confirm current price, availability and delivery details via "
             f"<a href='https://wa.me/923308466519'>WhatsApp</a>.</p></body></html>"
         )
