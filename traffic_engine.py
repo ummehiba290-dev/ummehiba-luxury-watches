@@ -5,6 +5,7 @@ UMMEHIBA LUXURY WATCHES - TRAFFIC, SEO & VERIFIED DISCORD ENGINE (V8.0)
 import os
 import sys
 import json
+import logging
 import time
 import html
 import argparse
@@ -14,7 +15,8 @@ import urllib.parse
 from datetime import datetime, timezone
 
 BASE_URL = os.environ.get("BASE_URL", "https://ummehiba-watches-pk.vercel.app").rstrip("/")
-WHATSAPP_NUMBER = os.environ.get("WHATSAPP_NUMBER", "923308466519").strip()
+WHATSAPP_PHONE_NUMBER = os.environ.get("WHATSAPP_PHONE_NUMBER", "").strip()
+logger = logging.getLogger(__name__)
 GSC_CODE = os.environ.get("GSC_VERIFICATION_CODE", "").strip()
 INDEXNOW_KEY = os.environ.get("INDEXNOW_KEY", "").strip()
 INDEXNOW_KEY_LOCATION = BASE_URL + "/" + INDEXNOW_KEY + ".txt"
@@ -44,7 +46,7 @@ def send_discord_alert(title, message, color=0x25d366):
                 "color": color,
                 "fields": [
                     {"name": "Live Store URL", "value": BASE_URL, "inline": True},
-                    {"name": "Order Channel", "value": f"+{WHATSAPP_NUMBER} (WhatsApp enquiries)", "inline": True}
+                    {"name": "Order Channel", "value": ("WhatsApp " + (WHATSAPP_PHONE_NUMBER[:4] + "****" + WHATSAPP_PHONE_NUMBER[-3:] if WHATSAPP_PHONE_NUMBER.isdigit() else "not configured")), "inline": True}
                 ],
                 "footer": {"text": "Ummehiba Store Autonomous Engine • Telemetry v8.0"},
                 "timestamp": datetime.now(timezone.utc).isoformat()
@@ -104,18 +106,18 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <header>
         <div class="container nav-inner">
             <a href="/" class="brand">UMMEHIBA LUXURY WATCHES</a>
-            <div class="trust-badge">Availability confirmed on WhatsApp</div>
+            __WHATSAPP_STATUS__
         </div>
     </header>
     <div class="container">
         <section class="hero">
             <h1>Curated Wristwatches in <span>Pakistan</span></h1>
-            <p>Browse our selected watch styles. Confirm availability and delivery details with us on WhatsApp.</p>
+            <p>Browse our selected watch styles. __WHATSAPP_GUIDANCE__</p>
         </section>
         <main class="grid">__PRODUCT_CARDS__</main>
     </div>
     <footer>
-        <div class="container">&copy; __YEAR__ Ummehiba Luxury Watches Pakistan. WhatsApp: +__WHATSAPP_NUMBER__.</div>
+        <div class="container">&copy; __YEAR__ Ummehiba Luxury Watches Pakistan.</div>
     </footer>
 </body>
 </html>
@@ -183,12 +185,12 @@ PRODUCT_PAGE_TEMPLATE = """<!DOCTYPE html>
                     <div class="stock-status">__STOCK_STATUS__</div>
                 </div>
                 <ul class="features-list">__FEATURES_HTML__</ul>
-                <a href="__WHATSAPP_LINK__" class="whatsapp-cta" target="_blank">Order on WhatsApp (confirm availability)</a>
+                __WHATSAPP_CTA__
             </div>
         </main>
     </div>
     <footer>
-        <div class="container">&copy; __YEAR__ Ummehiba Luxury Watches Pakistan. Support: +__WHATSAPP_NUMBER__.</div>
+        <div class="container">&copy; __YEAR__ Ummehiba Luxury Watches Pakistan.</div>
     </footer>
 </body>
 </html>
@@ -229,9 +231,10 @@ def load_catalog():
     return data
 
 def generate_wa_link(name, price, sku):
-    msg = "Assalam o Alaikum! Mujhe ye watch order enquiry bhejni hai:\n\n*Product:* " + name + "\n*SKU:* " + sku + "\n*Price:* Rs. " + f"{price:,}" + "\n\nDelivery Details:\nName:\nPhone:\nComplete Address:\nCity:"
-    return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + urllib.parse.quote(msg)
-
+    if not WHATSAPP_PHONE_NUMBER.isdigit():
+        return ""
+    msg = "Assalam o Alaikum! Mujhe ye watch order enquiry bhejni hai:\\n\\n*Product:* " + name + "\\n*SKU:* " + sku + "\\n*Price:* Rs. " + f"{price:,}" + "\\n\\nDelivery Details:\\nName:\\nPhone:\\nComplete Address:\\nCity:"
+    return "https://wa.me/" + WHATSAPP_PHONE_NUMBER + "?text=" + urllib.parse.quote(msg)
 def prune_obsolete_product_pages(catalog):
     """Remove stale generated product pages that are no longer in catalog.json."""
     active = {product["slug"] + ".html" for product in catalog}
@@ -267,6 +270,7 @@ def run_build_phase():
         sitemap_urls.append(canonical)
 
         wa_url = generate_wa_link(p["name"], p["price"], p["sku"])
+        wa_cta = ('<a href="' + html.escape(wa_url, quote=True) + '" class="whatsapp-cta" target="_blank" rel="noopener">Order on WhatsApp (confirm availability)</a>') if wa_url else ""
         feat_html = "".join(["<li>" + html.escape(item) + "</li>" for item in p["features"]])
         save_val = p["original_price"] - p["price"]
 
@@ -292,8 +296,7 @@ def run_build_phase():
         p_page = p_page.replace("__OLD_PRICE_FMT__", f"{p['original_price']:,}")
         p_page = p_page.replace("__SAVE_FMT__", f"{save_val:,}")
         p_page = p_page.replace("__FEATURES_HTML__", feat_html)
-        p_page = p_page.replace("__WHATSAPP_LINK__", wa_url)
-        p_page = p_page.replace("__WHATSAPP_NUMBER__", html.escape(WHATSAPP_NUMBER))
+        p_page = p_page.replace("__WHATSAPP_CTA__", wa_cta)
         p_page = p_page.replace("__YEAR__", current_year)
 
         with open(filename, "w", encoding="utf-8") as f:
@@ -309,7 +312,8 @@ def run_build_phase():
         card_str += '<span class="save-tag">Save Rs. ' + f"{save_val:,}" + '</span></div></div>'
         card_str += '<div class="btn-group">'
         card_str += '<a href="/' + filename + '" class="btn btn-details">View Details</a>'
-        card_str += '<a href="' + wa_url + '" class="btn btn-order" target="_blank">Order Now</a>'
+        if wa_url:
+            card_str += '<a href="' + html.escape(wa_url, quote=True) + '" class="btn btn-order" target="_blank" rel="noopener">Order Now</a>'
         card_str += '</div></div></div>'
         cards_html.append(card_str)
 
@@ -319,7 +323,8 @@ def run_build_phase():
     idx_page = idx_page.replace("__GSC_META__", html.escape(GSC_CODE))
     idx_page = idx_page.replace("__CANONICAL_URL__", BASE_URL + "/")
     idx_page = idx_page.replace("__PRODUCT_CARDS__", "\n".join(cards_html))
-    idx_page = idx_page.replace("__WHATSAPP_NUMBER__", html.escape(WHATSAPP_NUMBER))
+    idx_page = idx_page.replace("__WHATSAPP_STATUS__", '<div class="trust-badge">WhatsApp enquiries available</div>' if WHATSAPP_PHONE_NUMBER.isdigit() else "")
+    idx_page = idx_page.replace("__WHATSAPP_GUIDANCE__", "Confirm availability and delivery details with us on WhatsApp." if WHATSAPP_PHONE_NUMBER.isdigit() else "Contact options will be shown when available.")
     idx_page = idx_page.replace("__YEAR__", current_year)
 
     if not os.path.exists("index.html"):
@@ -339,6 +344,8 @@ def run_build_phase():
 
 def run_verify_phase():
     print("[*] Running Verification & Discord Telemetry Phase...")
+    masked = WHATSAPP_PHONE_NUMBER[:4] + "****" + WHATSAPP_PHONE_NUMBER[-3:] if WHATSAPP_PHONE_NUMBER.isdigit() else "not configured"
+    logger.info("WhatsApp configuration status: %s", masked)
     catalog = load_catalog()
     urls = [BASE_URL + "/"] + [BASE_URL + "/" + p["slug"] + ".html" for p in catalog]
 
@@ -366,7 +373,7 @@ def run_verify_phase():
         f"• **Status:** {live_count}/{len(urls)} pages returned HTTP 200\n"
         f"• **Catalog:** {len(catalog)} products checked\n"
         f"• **Store:** {BASE_URL}\n"
-        f"• **Order route:** WhatsApp enquiry links (+{WHATSAPP_NUMBER})"
+        f"• **Order route:** WhatsApp {masked}"
         + (f"\n\n**Failed URLs:**\n{details}" if details else "")
     )
     send_discord_alert(
