@@ -45,7 +45,7 @@
     "original_price": 2999,
     "stock": 3,
     "cod_available": true,
-    "image_url": "https://raw.githubusercontent.com/ummehiba290-dev/ummehiba-luxury-watches/main/Magazin_neu_Breitling_10_Facts_Navitimer-1.jpg",
+    "image_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect fill='%23f0f0f0' width='400' height='400'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23999' font-size='18'%3EW-03 Chronograph%3C/text%3E%3C/svg%3E",
     "features": [
       "12% promotional discount (rounded to nearest rupee)",
       "Product photo and availability to be confirmed on WhatsApp"
