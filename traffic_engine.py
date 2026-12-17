@@ -33,7 +33,7 @@ DISCORD_WEBHOOK = (
 CATALOG_FILE = "catalog.json"
 MEMORY_FILE = "traffic_memory.json"
 
-ALLOWED_IMAGE_PREFIXES = ("https://", "data:image/svg+xml;", "data:image/png;base64,")
+ALLOWED_IMAGE_PREFIXES = ("https://", "data:image/svg+xml,", "data:image/svg+xml;", "data:image/png;base64,")
 
 
 def is_valid_image_url(url: str) -> bool:
