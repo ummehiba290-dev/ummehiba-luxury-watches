@@ -37,16 +37,16 @@ jobs:
       - name: Build store pages and SEO files
         env:
           BASE_URL: https://ummehiba-watches-pk.vercel.app
-          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
-          GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE || 'RmwSZrV1rgQ54LgvkHaDMoHDAFhiRV8OGr71sWPkEYo' }}
-          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY || 'ummehiba8f3a9c2e2025verified' }}
+          WHATSAPP_PHONE_NUMBER: ${{ secrets.WHATSAPP_PHONE_NUMBER }}
+          GSC_VERIFICATION_CODE: ${{ secrets.GSC_VERIFICATION_CODE }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: python traffic_engine.py --mode build
 
       - name: Commit generated SEO artifacts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html *.html sitemap.xml robots.txt *.txt
+          git add index.html *.html sitemap.xml robots.txt
           if git diff --cached --quiet; then
             echo "No generated changes."
           else
@@ -57,7 +57,7 @@ jobs:
       - name: Verify deployed pages and notify Discord
         env:
           BASE_URL: https://ummehiba-watches-pk.vercel.app
-          WHATSAPP_NUMBER: ${{ secrets.WHATSAPP_NUMBER || '923308466519' }}
+          WHATSAPP_PHONE_NUMBER: ${{ secrets.WHATSAPP_PHONE_NUMBER }}
           DISCORD_BOSS_WEBHOOK: ${{ secrets.DISCORD_BOSS_WEBHOOK || secrets.DEAL_LOCK_WEBHOOK || secrets.DEALS_LOCK_WEBHOOK || secrets.DISCORD_WEBHOOK }}
         run: python traffic_engine.py --mode verify
 
